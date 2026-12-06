@@ -75,6 +75,7 @@ export default function FindCarePage() {
 
   const [error, setError] = useState("");
   const [placeChoices, setPlaceChoices] = useState([]);
+  const [selectedPlace, setSelectedPlace] = useState(null);
   const [message, setMessage] = useState("");
 
   // Carry a homepage search into the full discovery experience. Reading the
@@ -94,7 +95,11 @@ export default function FindCarePage() {
     }
 
     if (location) {
-      setLocationTerm(location);
+      const parts = location.split(", ");
+      if (parts.length === 2 && /^osgb/i.test(parts[1])) {
+        setSelectedPlace({label: parts[0], value: location});
+        setLocationTerm(parts[0]);
+      } else setLocationTerm(location);
     }
 
     if (
@@ -162,7 +167,7 @@ export default function FindCarePage() {
           params.set("origin_postcode", normalisePostcode(locationTerm));
           params.set("radius_miles", radiusMiles);
         } else if (locationTerm.trim()) {
-          params.set("origin_place", locationTerm.trim());
+          params.set("origin_place", selectedPlace?.label === locationTerm.trim() ? selectedPlace.value : locationTerm.trim());
           params.set("radius_miles", radiusMiles);
         }
 
@@ -265,6 +270,7 @@ export default function FindCarePage() {
     careTypeFilter,
     locationTerm,
     isPostcodeSearch,
+    selectedPlace,
     radiusMiles,
     sortBy,
     page,
@@ -755,9 +761,9 @@ export default function FindCarePage() {
         )}
 
         {error && (
-          <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-semibold text-red-700">
-            {error}
-            {placeChoices.map(place => <button key={place.os_id} type="button" className="mt-2 block rounded-xl border bg-white px-4 py-2 text-left text-slate-800" onClick={() => setLocationTerm(`${place.name}, ${place.os_id}`)}>{place.name} — {place.local_authority} {place.postcode_district}</button>)}
+          <div className={`mb-6 rounded-2xl border px-5 py-4 text-sm font-semibold ${placeChoices.length ? "border-teal-200 bg-teal-50 text-slate-800" : "border-red-200 bg-red-50 text-red-700"}`}>
+            {placeChoices.length ? `Which ${locationTerm.trim()} do you mean? Select a location below.` : error}
+            {placeChoices.map(place => <button key={place.os_id} type="button" className="mt-2 block w-full rounded-xl border border-teal-200 bg-white px-4 py-3 text-left text-slate-800 hover:bg-teal-50 focus-visible:ring-2 focus-visible:ring-teal-600" onClick={() => { const label = [place.name, place.local_authority, place.postcode_district].filter(Boolean).join(", "); setSelectedPlace({label, value: `${place.name}, ${place.os_id}`}); setLocationTerm(label); }}>{place.name} — {place.local_authority} {place.postcode_district}</button>)}
           </div>
         )}
 
