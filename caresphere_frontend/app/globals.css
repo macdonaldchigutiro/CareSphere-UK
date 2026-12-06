@@ -387,3 +387,23 @@ body.cs-provider-workspace aside nav svg {
   -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
   -webkit-text-fill-color: #0f1e1b;
 }
+
+/* Shared brand and accessible interaction foundations */
+:root {
+  --cs-brand-primary: #0f766e;
+  --cs-brand-accent: #6ee7d8;
+  --cs-focus: #0f766e;
+}
+.cs-brand-link { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; flex-shrink: 1; }
+.cs-brand-image { display: block; object-fit: contain; }
+.cs-brand-on-dark { background: white; border-radius: 1rem; padding: 0.75rem 1rem; }
+:where(a, button, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--cs-focus); outline-offset: 3px; }
+.cs-brand-on-dark:focus-visible { outline-color: var(--cs-brand-accent); }
+@media (max-width: 639px) {
+  .cs-brand-link:not(.cs-brand-on-dark) .cs-brand-image { max-width: min(100%, 180px) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .cs-card, .cs-button-primary { transition: none; }
+  .cs-card:hover, .cs-button-primary:hover { transform: none; }
+}
