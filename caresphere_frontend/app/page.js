@@ -26,7 +26,7 @@ import {
   isFullUkPostcode,
   normalisePostcode,
 } from "../lib/postcode";
-import { getDashboardPath } from "../lib/auth";
+import { createLoginUrl, getDashboardPath } from "../lib/auth";
 import { API_URL } from "../lib/config";
 
 const matchStrategies = [
@@ -105,6 +105,7 @@ export default function Home() {
   const [selectedStrategy, setSelectedStrategy] = useState("quality");
   const [distance, setDistance] = useState(25);
   const [budget] = useState(500);
+  const [familyInfoOpen, setFamilyInfoOpen] = useState(false);
   const [recommendationCount, setRecommendationCount] = useState(4);
   const [filteredProviders, setFilteredProviders] = useState([]);
   const [recommendationLoading, setRecommendationLoading] = useState(true);
@@ -422,14 +423,14 @@ export default function Home() {
         <div className="absolute -left-24 top-10 h-80 w-80 rounded-full bg-[#0F766E]/30 blur-3xl" />
         <div className="absolute right-0 top-0 h-96 w-96 rounded-full bg-blue-600/20 blur-3xl" />
 
-        <div className="relative mx-auto grid max-w-[1500px] gap-14 px-5 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:px-8 lg:py-24">
+        <div className="relative mx-auto grid max-w-[1500px] gap-8 px-4 py-12 sm:gap-14 sm:px-5 sm:py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:px-8 lg:py-24">
           <div className="flex flex-col justify-center">
             <div className="mb-6 inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm font-semibold text-emerald-100">
               <Sparkles className="h-4 w-4" />
               Smarter care matching across the UK
             </div>
 
-            <h1 className="max-w-4xl text-4xl font-black leading-[1.08] tracking-tight text-white md:text-6xl lg:text-7xl">
+            <h1 className="max-w-4xl text-3xl sm:text-4xl font-black leading-[1.08] tracking-tight text-white md:text-6xl lg:text-7xl">
               Trusted care,
               <span className="block text-[#6EE7D8]">
                 matched to the people
@@ -461,7 +462,7 @@ export default function Home() {
           </div>
 
           <div className="relative flex items-center justify-center">
-            <div className="w-full max-w-lg rounded-[32px] border border-white/10 bg-white p-7 shadow-2xl md:p-9">
+            <div className="w-full max-w-lg rounded-[32px] border border-white/10 bg-white p-4 shadow-2xl sm:p-7 md:p-9">
               <div className="mb-6">
                 <p className="text-sm font-bold uppercase tracking-[0.15em] text-[#0F766E]">
                   Start your search
@@ -590,7 +591,7 @@ export default function Home() {
 
       <section
         id="find-care"
-        className="mx-auto max-w-[1500px] px-5 py-14 lg:px-8 lg:py-20"
+        className="scroll-mt-24 mx-auto max-w-[1500px] px-5 py-14 lg:px-8 lg:py-20"
       >
         <div className="mb-10">
           <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#0F766E]">
@@ -607,7 +608,7 @@ export default function Home() {
           </p>
         </div>
 
-        <div className="grid gap-8 lg:grid-cols-[330px_minmax(0,1fr)]">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,280px)_minmax(0,1fr)] xl:grid-cols-[330px_minmax(0,1fr)]">
           {/* QUICK MATCH */}
 
           <aside>
@@ -756,7 +757,7 @@ export default function Home() {
 
           {/* PROVIDERS */}
 
-          <div id="providers" className="min-w-0">
+          <div id="providers" className="min-w-0 scroll-mt-28">
             <div className="mb-7 rounded-[26px] border border-slate-200 bg-white p-4 shadow-sm md:p-5">
               <div className="relative">
                 <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
@@ -802,7 +803,7 @@ export default function Home() {
             </div>
 
             {recommendationLoading ? (
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                 {[1, 2, 3, 4].map((item) => (
                   <div
                     key={item}
@@ -820,7 +821,7 @@ export default function Home() {
             ) : recommendationError ? (
               <p role="alert" className="rounded-2xl bg-red-50 p-5 text-red-700">{recommendationError}</p>
             ) : filteredProviders.length > 0 ? (
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                 {filteredProviders.map((provider) => (
                   <ProviderCard
                     key={provider.id}
@@ -849,7 +850,7 @@ export default function Home() {
           HOW IT WORKS
       ====================================================== */}
 
-      <section id="how-it-works" className="bg-white py-20">
+      <section id="how-it-works" className="scroll-mt-24 bg-white py-12 sm:py-20">
         <div className="mx-auto max-w-[1500px] px-5 lg:px-8">
           <div className="mx-auto mb-12 max-w-3xl text-center">
             <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#0F766E]">
@@ -866,23 +867,29 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[
               {
                 number: "01",
                 title: "Tell us what you need",
+                href: "#find-care",
+                action: "Start your search",
                 text: "Share your care needs, location, priorities and budget.",
                 icon: Search,
               },
               {
                 number: "02",
                 title: "Compare trusted providers",
+                href: "#providers",
+                action: "Explore providers",
                 text: "Review quality indicators, specialisms, availability and pricing.",
                 icon: Shield,
               },
               {
                 number: "03",
                 title: "Choose with confidence",
+                href: user ? "/saved-providers" : createLoginUrl("/saved-providers"),
+                action: "View your shortlist",
                 text: "Shortlist providers, involve family and move forward together.",
                 icon: HeartHandshake,
               },
@@ -890,9 +897,10 @@ export default function Home() {
               const Icon = step.icon;
 
               return (
-                <div
+                <Link
                   key={step.number}
-                  className="rounded-[28px] border border-slate-200 bg-[#F8FAFC] p-7"
+                  href={step.href}
+                  className="group flex min-w-0 flex-col rounded-[28px] border border-slate-200 bg-[#F8FAFC] p-5 transition hover:border-teal-500 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700 sm:p-7"
                 >
                   <div className="mb-8 flex items-center justify-between">
                     <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#0F766E] shadow-sm">
@@ -911,7 +919,8 @@ export default function Home() {
                   <p className="mt-3 leading-7 text-slate-600">
                     {step.text}
                   </p>
-                </div>
+                  <span className="mt-auto flex items-center gap-2 pt-6 text-sm font-bold text-[#0F766E]">{step.action}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" /></span>
+                </Link>
               );
             })}
           </div>
@@ -922,7 +931,7 @@ export default function Home() {
           FAMILY COLLABORATION
       ====================================================== */}
 
-      <section id="families" className="bg-[#032F2B] py-20">
+      <section id="families" className="scroll-mt-24 bg-[#032F2B] py-12 sm:py-20">
         <div className="mx-auto grid max-w-[1500px] gap-10 px-5 lg:grid-cols-2 lg:items-center lg:px-8">
           <div>
             <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-[#6EE7D8]">
@@ -940,23 +949,30 @@ export default function Home() {
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
-              <button
-                type="button"
-                className="rounded-xl bg-[#6EE7D8] px-6 py-3 font-bold text-[#032F2B] transition hover:bg-white"
+              <Link
+                href={user ? "/care-recipients" : createLoginUrl("/care-recipients")}
+                className="rounded-xl bg-[#6EE7D8] px-6 py-3 text-center font-bold text-[#032F2B] transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
               >
                 Create family circle
-              </button>
+              </Link>
 
               <button
                 type="button"
-                className="rounded-xl border border-white/20 px-6 py-3 font-bold text-white transition hover:bg-white/10"
+                onClick={() => setFamilyInfoOpen(open => !open)}
+                aria-expanded={familyInfoOpen}
+                aria-controls="family-circle-info"
+                className="rounded-xl border border-white/20 px-6 py-3 font-bold text-white transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
               >
-                Learn more
+                {familyInfoOpen ? "Show less" : "Learn more"}
               </button>
+            </div>
+            <div id="family-circle-info" hidden={!familyInfoOpen} className="mt-5 rounded-2xl border border-white/20 bg-white/5 p-5 text-sm leading-7 text-slate-200">
+              <h3 className="mb-2 font-bold text-white">How to start a family circle</h3>
+              <ol className="list-decimal space-y-1 pl-5"><li>Sign in to your CareSphere account.</li><li>Add or select the person who needs care.</li><li>Open their Family Circle and create a circle.</li><li>Invite trusted relatives and manage their roles.</li></ol>
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid min-w-0 gap-4 sm:grid-cols-2">
             {[
               [
                 "Invite relatives",
