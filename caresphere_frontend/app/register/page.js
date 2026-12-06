@@ -1,5 +1,7 @@
 "use client";
 
+import BrandLogo from "../../components/BrandLogo";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -144,24 +146,7 @@ export default function RegisterPage() {
           <div className="absolute -left-32 top-0 h-96 w-96 rounded-full bg-[#0F766E]/30 blur-3xl" />
           <div className="absolute -bottom-24 right-0 h-96 w-96 rounded-full bg-blue-600/20 blur-3xl" />
 
-          <Link
-            href="/"
-            className="relative z-10 flex w-fit items-center gap-3 text-white"
-          >
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0F766E]">
-              <HeartHandshake className="h-6 w-6" />
-            </div>
-
-            <div>
-              <div className="text-xl font-extrabold">
-                CareSphere <span className="text-[#6EE7D8]">UK</span>
-              </div>
-
-              <div className="text-xs uppercase tracking-[0.18em] text-slate-400">
-                Care with confidence
-              </div>
-            </div>
-          </Link>
+          <BrandLogo onDark width={260} className="relative z-10 w-fit" />
 
           <div className="relative z-10 max-w-xl">
             <h1 className="text-5xl font-black leading-tight tracking-tight text-white">
