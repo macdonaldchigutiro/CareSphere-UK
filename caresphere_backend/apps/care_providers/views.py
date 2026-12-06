@@ -34,6 +34,7 @@ from .serializers import (
     ProviderStaffSerializer,
     StaffMemberSerializer,
 )
+from .services.affordability import assess_hourly_budget, positive_decimal
 from .services.discovery_ranking import (
     add_match_explanation,
     distance_score_expression,
@@ -313,7 +314,20 @@ class ProviderDiscoveryView(APIView):
                 {"source": f"Choose one of: {', '.join(sorted(allowed_sources))}."}
             )
 
-        allowed_sorts = {"best_match", "cqc_rating", "distance", "name"}
+        allowed_sorts = {"best_match", "cqc_rating", "distance", "name", "budget"}
+        budget = hours = None
+        include_unknown = True
+        if sort == "budget":
+            budget = positive_decimal(request.query_params.get("weekly_budget"))
+            hours = positive_decimal(request.query_params.get("weekly_hours"))
+            if budget is None or budget > 1000000 or hours is None or hours > 168:
+                raise ValidationError({"budget": "Enter a positive weekly budget up to 1000000 and weekly hours up to 168."})
+            if care_type != "domiciliary":
+                raise ValidationError({"care_type": "Hourly budget search requires domiciliary care."})
+            unknown_flag = request.query_params.get("include_unknown_pricing", "true").casefold()
+            if unknown_flag not in {"true", "false"}:
+                raise ValidationError({"include_unknown_pricing": "Use true or false."})
+            include_unknown = unknown_flag == "true"
         if sort not in allowed_sorts:
             raise ValidationError(
                 {"sort": f"Choose one of: {', '.join(sorted(allowed_sorts))}."}
@@ -517,15 +531,36 @@ class ProviderDiscoveryView(APIView):
                 external_order.append("distance_miles")
             internal = internal.order_by(*internal_order, "company_name", "id")
             external = external.order_by(*external_order, "name", "id")
-        internal_count = internal.count()
+        if sort == "budget":
+            ranked_internal = []
+            priority = {"within_budget": 0, "quote_required": 1, "pricing_unknown": 2, "above_budget": 3}
+            for provider in internal:
+                assessment = assess_hourly_budget(budget, hours, provider.hourly_rate_min, provider.hourly_rate_max)
+                if not include_unknown and assessment["status"] == "pricing_unknown":
+                    continue
+                ranked_internal.append((provider, assessment))
+            if not include_unknown:
+                external = external.none()
+            ranked_internal.sort(key=lambda pair: (priority[pair[1]["status"]], pair[1]["weekly_cost_max"] or pair[1]["weekly_cost_min"] or 0))
+            internal_count = len(ranked_internal)
+        else:
+            internal_count = internal.count()
         external_count = external.count()
         total = internal_count + external_count
 
         offset = (page - 1) * page_size
         fetch_limit = offset + page_size
         combined = []
-        for provider in internal[:fetch_limit]:
+        budget_assessments = {}
+        if sort == "budget":
+            budget_assessments = {provider.pk: assessment for provider, assessment in ranked_internal[:fetch_limit]}
+            internal_page = [provider for provider, _ in ranked_internal[:fetch_limit]]
+        else:
+            internal_page = internal[:fetch_limit]
+        for provider in internal_page:
             data = self._internal_result(provider)
+            if sort == "budget":
+                data["affordability"] = budget_assessments[provider.pk]
             data.update(
                 {
                     "match_score": provider.match_score,
@@ -549,6 +584,8 @@ class ProviderDiscoveryView(APIView):
 
         for external_location in external[:fetch_limit]:
             data = dict(ExternalProviderLocationSerializer(external_location).data)
+            if sort == "budget":
+                data["affordability"] = assess_hourly_budget(budget, hours)
             data.update(
                 {
                     "match_score": external_location.match_score,
@@ -570,7 +607,10 @@ class ProviderDiscoveryView(APIView):
                 )
             )
 
-        combined.sort(key=lambda item: result_ordering_key(item, sort))
+        if sort == "budget":
+            combined.sort(key=lambda item: (priority[item["affordability"]["status"]], item["affordability"]["weekly_cost_max"] or item["affordability"]["weekly_cost_min"] or 0))
+        else:
+            combined.sort(key=lambda item: result_ordering_key(item, sort))
         results = combined[offset : offset + page_size]
         total_pages = (total + page_size - 1) // page_size if total else 0
 
@@ -590,6 +630,7 @@ class ProviderDiscoveryView(APIView):
                  "origin_place": origin_place or None,
                 "radius_miles": radius_miles if origin is not None else None,
                 "sort": sort,
+                **({"budget": {"weekly_budget": budget, "weekly_hours": hours, "affordable_hourly_rate": budget / hours, "include_unknown_pricing": include_unknown}} if sort == "budget" else {}),
                 "ranking": {
                     "signals": [
                         "care_match",
