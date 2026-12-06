@@ -94,8 +94,8 @@ function ProviderCard({ provider }) {
       </div>
       <div className="mb-5 flex flex-wrap gap-2">{(Array.isArray(services) ? services : []).slice(0,4).map((service,i) => <span key={i} className="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-600">{String(service).replaceAll("_"," ")}</span>)}</div>
       <div className="grid gap-3 sm:grid-cols-2">
-        {profile && <a href={profile} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined} className="rounded-xl border border-slate-200 px-4 py-3 text-center text-sm font-bold text-slate-700 hover:bg-slate-50">{external ? "View on CQC" : "View profile"}</a>}
-        {provider.phone && <a href={`tel:${provider.phone}`} className="rounded-xl bg-[#0F766E] px-4 py-3 text-center text-sm font-bold text-white">Call provider</a>}
+        {profile && <a href={profile} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined} className="cs-action-secondary rounded-xl border border-slate-200 px-4 py-3 text-center text-sm font-bold text-slate-700 hover:bg-slate-50">{external ? "View on CQC" : "View profile"}</a>}
+        {provider.phone && <a href={`tel:${provider.phone}`} className="cs-action-primary rounded-xl bg-[#0F766E] px-4 py-3 text-center text-sm font-bold text-white">Call provider</a>}
       </div>
     </article>
   );
@@ -224,7 +224,7 @@ export default function Home() {
           NAVIGATION
       ====================================================== */}
 
-      <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
+      <header className="cs-header sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between px-5 py-4 lg:px-8">
           <BrandLogo width={220} className="" />
 
@@ -270,7 +270,7 @@ export default function Home() {
 
                   <Link
                     href={dashboardPath}
-                    className="rounded-xl bg-[#0F766E] px-5 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[#0D655F]"
+                    className="cs-action-primary rounded-xl bg-[#0F766E] px-5 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[#0D655F]"
                   >
                     My Dashboard
                   </Link>
@@ -294,7 +294,7 @@ export default function Home() {
 
                   <Link
                     href="/register"
-                    className="rounded-xl bg-[#0F766E] px-5 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[#0D655F]"
+                    className="cs-action-primary rounded-xl bg-[#0F766E] px-5 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[#0D655F]"
                   >
                     Get started
                   </Link>
@@ -372,7 +372,7 @@ export default function Home() {
                       <button
                         type="button"
                         onClick={handleSignOut}
-                        className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700"
+                        className="cs-action-secondary w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700"
                       >
                         Sign out
                       </button>
@@ -507,7 +507,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={handleMatch}
-                  className="col-span-2 flex items-center justify-center gap-2 rounded-2xl bg-[#0F766E] px-5 py-4 font-bold text-white shadow-lg shadow-teal-100 transition hover:bg-[#0D655F]"
+                  className="cs-action-primary col-span-2 flex items-center justify-center gap-2 rounded-2xl bg-[#0F766E] px-5 py-4 font-bold text-white shadow-lg shadow-teal-100 transition hover:bg-[#0D655F]"
                 >
                   Find my best matches
                   <ArrowRight className="h-5 w-5" />
