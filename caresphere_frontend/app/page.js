@@ -112,6 +112,7 @@ export default function Home() {
   const [filteredProviders, setFilteredProviders] = useState([]);
   const [recommendationLoading, setRecommendationLoading] = useState(true);
   const [recommendationError, setRecommendationError] = useState("");
+  const [placeChoices, setPlaceChoices] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [locationTerm, setLocationTerm] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -181,9 +182,11 @@ export default function Home() {
       params.set("origin_postcode", normalisePostcode(location));
       params.set("radius_miles", String(distance));
     } else if (location) {
-      params.set("location", location);
+      params.set("origin_place", location);
+      params.set("radius_miles", String(distance));
     }
 
+    if (selectedStrategy === "distance" && location) params.set("sort", "distance");
     const destination = params.toString()
       ? `/find-care?${params.toString()}`
       : "/find-care";
@@ -195,18 +198,26 @@ export default function Home() {
     const controller = new AbortController();
     setRecommendationLoading(true);
     setRecommendationError("");
+    setPlaceChoices([]);
     const timer = setTimeout(async () => {
       try {
         const postcode = isFullUkPostcode(locationTerm);
-        const params = new URLSearchParams({page:"1", page_size:String(recommendationCount), sort:selectedStrategy === "quality" ? "cqc_rating" : selectedStrategy === "distance" && postcode ? "distance" : "best_match"});
+        const params = new URLSearchParams({page:"1", page_size:String(recommendationCount), sort:selectedStrategy === "quality" ? "cqc_rating" : selectedStrategy === "distance" && locationTerm.trim() ? "distance" : "best_match"});
         if (selectedStrategy === "trust") params.set("verification","verified");
         if (searchTerm.trim()) params.set("q",searchTerm.trim());
         if (postcode) {
           params.set("origin_postcode",normalisePostcode(locationTerm));
           params.set("radius_miles",String(distance));
-        } else if (locationTerm.trim()) params.set("location",locationTerm.trim());
+        } else if (locationTerm.trim()) {
+          params.set("origin_place",locationTerm.trim());
+          params.set("radius_miles",String(distance));
+        }
         const response = await fetch(`${API_URL}/api/care-providers/discovery/?${params}`,{signal:controller.signal});
-        if (!response.ok) throw new Error("Unable to load providers. Check the backend and search details.");
+        if (!response.ok) {
+          const problem = await response.json().catch(() => ({}));
+          if (!controller.signal.aborted) setPlaceChoices(Array.isArray(problem.choices) ? problem.choices : []);
+          throw new Error(problem.origin_place || problem.origin_postcode || "Unable to load providers. Check the backend and search details.");
+        }
         const data = await response.json();
         if (!controller.signal.aborted) setFilteredProviders(Array.isArray(data.results) ? data.results : []);
       } catch (error) {
@@ -624,7 +635,7 @@ export default function Home() {
                     <button
                       key={strategy.id}
                       type="button"
-                      disabled={["budget","family","emergency"].includes(strategy.id) || (strategy.id === "distance" && !isFullUkPostcode(locationTerm))}
+                      disabled={["budget","family","emergency"].includes(strategy.id) || (strategy.id === "distance" && !locationTerm.trim())}
                       aria-pressed={isActive}
                       onClick={() => setSelectedStrategy(strategy.id)}
                       className={`flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition ${
@@ -649,7 +660,7 @@ export default function Home() {
                         </div>
 
                         <div className="text-xs text-slate-500">
-                          {["budget","family","emergency"].includes(strategy.id) ? "Coming soon" : strategy.id === "distance" && !isFullUkPostcode(locationTerm) ? "Enter a full postcode" : strategy.description}
+                          {["budget","family","emergency"].includes(strategy.id) ? "Coming soon" : strategy.id === "distance" && !locationTerm.trim() ? "Enter a town or postcode" : strategy.description}
                         </div>
                       </div>
 
@@ -806,7 +817,7 @@ export default function Home() {
                 ))}
               </div>
             ) : recommendationError ? (
-              <p role="alert" className="rounded-2xl bg-red-50 p-5 text-red-700">{recommendationError}</p>
+              <div className="rounded-2xl bg-red-50 p-5 text-red-700"><p role="alert">{recommendationError}</p>{placeChoices.map(place => <button key={place.os_id} type="button" className="mt-2 block rounded-xl border bg-white px-4 py-2 text-left text-slate-800" onClick={() => setLocationTerm(`${place.name}, ${place.os_id}`)}>{place.name} — {place.local_authority} {place.postcode_district}</button>)}</div>
             ) : filteredProviders.length > 0 ? (
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                 {filteredProviders.map((provider) => (
