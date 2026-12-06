@@ -90,6 +90,7 @@ function ProviderCard({ provider }) {
       <div className="my-5 space-y-3 rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">
         <p className="break-words">{[provider.city, provider.county, provider.postcode].filter(Boolean).join(", ") || "Location not listed"}{provider.distance_miles != null ? ` · ${Number(provider.distance_miles).toFixed(1)} miles away` : ""}</p>
         <p>{provider.hourly_rate_min != null && provider.hourly_rate_min !== "" ? `From £${provider.hourly_rate_min}/hour` : "Contact provider for pricing"}</p>
+        {provider.affordability && <div className="rounded-xl border border-slate-200 bg-white p-3"><p className="font-semibold text-slate-800">{({within_budget:"Estimated within budget",above_budget:"Estimated above budget",quote_required:"Quotation required",pricing_unknown:"Pricing not available"})[provider.affordability.status]}</p>{provider.affordability.weekly_cost_min != null && <p>Estimated weekly cost: £{Number(provider.affordability.weekly_cost_min).toFixed(2)}{provider.affordability.weekly_cost_max != null ? " – £"+Number(provider.affordability.weekly_cost_max).toFixed(2) : " minimum"}</p>}<p className="mt-1 text-xs">Confirm final fees with provider.</p></div>}
         <p>Confirm availability with provider</p>
       </div>
       <div className="mb-5 flex flex-wrap gap-2">{(Array.isArray(services) ? services : []).slice(0,4).map((service,i) => <span key={i} className="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-600">{String(service).replaceAll("_"," ")}</span>)}</div>
@@ -106,7 +107,9 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(false);
   const [selectedStrategy, setSelectedStrategy] = useState("quality");
   const [distance, setDistance] = useState(25);
-  const [budget] = useState(500);
+  const [budget, setBudget] = useState("500");
+  const [weeklyHours, setWeeklyHours] = useState("20");
+  const validBudget = Number(budget) > 0 && Number(budget) <= 1000000 && Number(weeklyHours) > 0 && Number(weeklyHours) <= 168;
   const [familyInfoOpen, setFamilyInfoOpen] = useState(false);
   const [recommendationCount, setRecommendationCount] = useState(4);
   const [filteredProviders, setFilteredProviders] = useState([]);
@@ -170,6 +173,7 @@ export default function Home() {
   // ======================================================
 
   const handleMatch = () => {
+    if (selectedStrategy === "budget" && !validBudget) return;
     setIsLoading(true);
     const query = searchTerm.trim();
     const location = locationTerm.trim();
@@ -188,6 +192,7 @@ export default function Home() {
     }
 
     if (selectedStrategy === "distance" && location) params.set("sort", "distance");
+    if (selectedStrategy === "budget") { params.set("sort","budget"); params.set("care_type","domiciliary"); params.set("weekly_budget",budget); params.set("weekly_hours",weeklyHours); }
     const destination = params.toString()
       ? `/find-care?${params.toString()}`
       : "/find-care";
@@ -204,6 +209,10 @@ export default function Home() {
       try {
         const postcode = isFullUkPostcode(locationTerm);
         const params = new URLSearchParams({page:"1", page_size:String(recommendationCount), sort:selectedStrategy === "quality" ? "cqc_rating" : selectedStrategy === "distance" && locationTerm.trim() ? "distance" : "best_match"});
+        if (selectedStrategy === "budget") {
+          if (!validBudget) throw new Error("Enter a positive weekly budget and up to 168 weekly care hours.");
+          params.set("sort","budget"); params.set("care_type","domiciliary"); params.set("weekly_budget",budget); params.set("weekly_hours",weeklyHours);
+        }
         if (selectedStrategy === "trust") params.set("verification","verified");
         if (searchTerm.trim()) params.set("q",searchTerm.trim());
         if (postcode) {
@@ -228,7 +237,7 @@ export default function Home() {
       }
     },300);
     return () => {clearTimeout(timer);controller.abort();};
-  },[searchTerm,locationTerm,distance,selectedStrategy,recommendationCount,selectedPlace]);
+  },[searchTerm,locationTerm,distance,selectedStrategy,recommendationCount,selectedPlace,budget,weeklyHours,validBudget]);
 
   return (
     <main className="min-h-screen bg-[#F7FAFC] text-slate-950">
@@ -636,7 +645,7 @@ export default function Home() {
                     <button
                       key={strategy.id}
                       type="button"
-                      disabled={["budget","family","emergency"].includes(strategy.id) || (strategy.id === "distance" && !locationTerm.trim())}
+                      disabled={["family","emergency"].includes(strategy.id) || (strategy.id === "distance" && !locationTerm.trim())}
                       aria-pressed={isActive}
                       onClick={() => setSelectedStrategy(strategy.id)}
                       className={`flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition ${
@@ -661,7 +670,7 @@ export default function Home() {
                         </div>
 
                         <div className="text-xs text-slate-500">
-                          {["budget","family","emergency"].includes(strategy.id) ? "Coming soon" : strategy.id === "distance" && !locationTerm.trim() ? "Enter a town or postcode" : strategy.description}
+                          {["family","emergency"].includes(strategy.id) ? "Coming soon" : strategy.id === "distance" && !locationTerm.trim() ? "Enter a town or postcode" : strategy.description}
                         </div>
                       </div>
 
@@ -720,31 +729,20 @@ export default function Home() {
                   />
                 </div>
 
-                <div>
-                  <div className="mb-3 flex items-center justify-between">
-                    <label className="text-sm font-bold text-slate-800">
-                      Weekly budget (coming soon)
-                    </label>
-
-                    <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
-                      £{budget}
-                    </span>
-                  </div>
-
-                  <input
-                    type="range"
-                    min="100"
-                    max="2000"
-                    step="50"
-                    value={budget}
-                    disabled aria-label="Weekly budget (coming soon)"
-                    className="w-full accent-[#2563EB]"
-                  />
-                </div>
+                {selectedStrategy === "budget" && <div className="space-y-3">
+                  <label className="block text-sm font-bold text-slate-800">Weekly budget (£)
+                    <input type="number" min="1" max="1000000" value={budget} onChange={e => setBudget(e.target.value)} className="cs-field mt-2 w-full rounded-xl border border-slate-200 p-3" />
+                  </label>
+                  <label className="block text-sm font-bold text-slate-800">Weekly care hours
+                    <input type="number" min="1" max="168" step="0.5" value={weeklyHours} onChange={e => setWeeklyHours(e.target.value)} className="cs-field mt-2 w-full rounded-xl border border-slate-200 p-3" />
+                  </label>
+                  <div className="rounded-xl bg-teal-50 p-3 text-sm text-teal-900">Affordable hourly rate: <strong>{validBudget ? "£" + (Number(budget)/Number(weeklyHours)).toFixed(2) : "—"}</strong><p className="mt-1 text-xs">Hourly home care only. Final fees require a quotation.</p></div>
+                </div>}
 
                 <button
                   type="button"
                   onClick={handleMatch}
+                  disabled={selectedStrategy === "budget" && !validBudget}
                   className="mt-7 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#032F2B] py-3.5 text-sm font-bold text-white transition hover:bg-slate-800"
                 >
                   Update matches
@@ -801,6 +799,7 @@ export default function Home() {
               </div>
             </div>
 
+            {selectedStrategy === "budget" && !recommendationLoading && !recommendationError && !filteredProviders.some(p => p.affordability?.status === "within_budget") && <p className="mb-5 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm text-teal-900">No providers with estimated within-budget pricing on this page. Contact providers for a quotation.</p>}
             {recommendationLoading ? (
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                 {[1, 2, 3, 4].map((item) => (
