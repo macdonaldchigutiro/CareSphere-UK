@@ -407,3 +407,23 @@ body.cs-provider-workspace aside nav svg {
   .cs-card, .cs-button-primary { transition: none; }
   .cs-card:hover, .cs-button-primary:hover { transform: none; }
 }
+
+/* Shared UI primitives: opt-in classes preserve page-specific layout. */
+.cs-action-primary, .cs-action-secondary {
+  min-height: 44px; border-radius: 12px; font-weight: 700;
+  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+.cs-action-primary { background: var(--cs-brand-primary); color: white; }
+.cs-action-primary:hover:not(:disabled):not([aria-disabled="true"]) { background: #0d655f; }
+.cs-action-secondary { border: 1px solid var(--cs-border); color: #334155; }
+.cs-action-secondary:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--cs-mint-50); border-color: var(--cs-brand-primary); }
+.cs-action-primary:disabled, .cs-action-secondary:disabled { opacity: .55; cursor: not-allowed; }
+.cs-field { min-height: 44px; border-color: var(--cs-border); max-width: 100%; }
+.cs-field:focus { border-color: var(--cs-brand-primary); box-shadow: 0 0 0 3px rgba(15,118,110,.12); }
+.cs-field[aria-invalid="true"] { border-color: #b91c1c; }
+.cs-field:disabled { opacity: .65; cursor: not-allowed; }
+.cs-header { border-bottom: 1px solid var(--cs-border); }
+.cs-header nav a:focus-visible, .cs-action-primary:focus-visible, .cs-action-secondary:focus-visible, .cs-field:focus-visible { outline: 2px solid var(--cs-focus); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .cs-action-primary, .cs-action-secondary, .cs-field { transition: none; }
+}
