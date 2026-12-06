@@ -42,6 +42,9 @@ from .services.discovery_ranking import (
     quality_score_expression,
     result_ordering_key,
 )
+from .services.settlement_geo import (
+    AmbiguousSettlement, SettlementNotFound, resolve_search_settlement,
+)
 from .services.postcode_geo import (
     PostcodeFormatError,
     PostcodeNotFound,
@@ -287,6 +290,9 @@ class ProviderDiscoveryView(APIView):
         origin_postcode = " ".join(
             request.query_params.get("origin_postcode", "").upper().split()
         )[:12]
+        origin_place = " ".join(request.query_params.get("origin_place", "").split())[:150]
+        if origin_place and origin_postcode:
+            raise ValidationError({"origin_place": "Specify a place or postcode, not both."})
         radius_requested = request.query_params.get("radius_miles")
         radius_miles = self._positive_float(
             radius_requested,
@@ -312,13 +318,13 @@ class ProviderDiscoveryView(APIView):
             raise ValidationError(
                 {"sort": f"Choose one of: {', '.join(sorted(allowed_sorts))}."}
             )
-        if radius_requested not in (None, "") and not origin_postcode:
+        if radius_requested not in (None, "") and not (origin_postcode or origin_place):
             raise ValidationError(
-                {"radius_miles": "A full origin_postcode is required."}
+                {"radius_miles": "An origin_postcode or origin_place is required."}
             )
-        if sort == "distance" and not origin_postcode:
+        if sort == "distance" and not (origin_postcode or origin_place):
             raise ValidationError(
-                {"sort": "Nearest-first sorting requires a full origin_postcode."}
+                {"sort": "Nearest-first sorting requires an origin postcode or place."}
             )
 
         origin = None
@@ -330,6 +336,14 @@ class ProviderDiscoveryView(APIView):
             except PostcodeServiceError as exc:
                 raise PostcodeLookupUnavailable(str(exc)) from exc
             origin_postcode = origin.postcode
+        elif origin_place:
+            try:
+                origin = resolve_search_settlement(origin_place)
+            except AmbiguousSettlement as exc:
+                raise ValidationError({"origin_place": str(exc), "choices": exc.choices}) from exc
+            except SettlementNotFound as exc:
+                raise ValidationError({"origin_place": str(exc)}) from exc
+            origin_place = origin.postcode
 
         allowed_care_types = {
             value for value, _label in CareProvider.CareType.choices
@@ -529,7 +543,7 @@ class ProviderDiscoveryView(APIView):
                     query_terms=query_terms,
                     care_type=care_type,
                     location=location,
-                    origin_postcode=origin_postcode,
+                    origin_postcode=origin_postcode or origin_place,
                 )
             )
 
@@ -552,7 +566,7 @@ class ProviderDiscoveryView(APIView):
                     query_terms=query_terms,
                     care_type=care_type,
                     location=location,
-                    origin_postcode=origin_postcode,
+                    origin_postcode=origin_postcode or origin_place,
                 )
             )
 
@@ -573,6 +587,7 @@ class ProviderDiscoveryView(APIView):
                 "query_corrections": query_corrections,
                 "location": location,
                 "origin_postcode": origin_postcode or None,
+                 "origin_place": origin_place or None,
                 "radius_miles": radius_miles if origin is not None else None,
                 "sort": sort,
                 "ranking": {
@@ -586,9 +601,10 @@ class ProviderDiscoveryView(APIView):
                 "distance_search": {
                     "enabled": origin is not None,
                     "origin_postcode": origin_postcode or None,
+                 "origin_place": origin_place or None,
                     "radius_miles": radius_miles if origin is not None else None,
                     "measurement": "straight_line",
-                    "coordinates": "postcode_centroid",
+                    "coordinates": "settlement_centre" if origin_place else "postcode_centroid",
                     "excluded_without_coordinates": coordinates_unavailable,
                 },
                 "source_counts": {
