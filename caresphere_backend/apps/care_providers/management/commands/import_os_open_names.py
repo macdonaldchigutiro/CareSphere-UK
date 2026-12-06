@@ -36,7 +36,7 @@ class Command(BaseCommand):
                 for index, filename in enumerate(files, 1):
                     with archive.open(filename) as raw:
                         for row in csv.reader(io.TextIOWrapper(raw, encoding="utf-8-sig", newline="")):
-                            if len(row) < 33 or row[6] != "populatedPlace" or row[31] != "England":
+                            if len(row) < 33 or row[6] != "populatedPlace" or row[29] != "England":
                                 continue
                             try:
                                 lon, lat = transformer.transform(float(row[8]), float(row[9]), errcheck=True)
@@ -50,7 +50,7 @@ class Command(BaseCommand):
                                 os_id=row[0], name=name,
                                 name_key=" ".join(name.casefold().split()),
                                 settlement_type=row[7], postcode_district=row[16],
-                                local_authority=row[25], latitude=lat, longitude=lon,
+                                local_authority=row[24], latitude=lat, longitude=lon,
                             )
                     if index % 100 == 0:
                         self.stdout.write(f"Read {index}/{len(files)} CSV files")
