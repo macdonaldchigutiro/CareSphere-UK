@@ -615,7 +615,7 @@ export default function DashboardPage() {
 
       {/* HEADER */}
 
-      <header className="border-b border-slate-200 bg-white">
+      <header className="cs-header border-b border-slate-200 bg-white">
 
         <div className="mx-auto flex max-w-[1500px] items-center justify-between px-5 py-4 lg:px-8">
 
@@ -672,7 +672,7 @@ export default function DashboardPage() {
               onClick={
                 handleSignOut
               }
-              className="flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+              className="cs-action-secondary flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
             >
 
               <LogOut className="h-4 w-4" />
@@ -999,7 +999,7 @@ export default function DashboardPage() {
 
                     <Link
                       href="/bookings"
-                      className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#0F766E] px-5 py-3 text-sm font-bold text-white"
+                      className="cs-action-primary mt-5 inline-flex items-center gap-2 rounded-xl bg-[#0F766E] px-5 py-3 text-sm font-bold text-white"
                     >
 
                       View bookings
@@ -1132,7 +1132,7 @@ export default function DashboardPage() {
 
               <Link
                 href="/profile"
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 py-3 text-sm font-bold text-slate-700 transition hover:border-[#0F766E]/40 hover:bg-teal-50"
+                className="cs-action-secondary mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 py-3 text-sm font-bold text-slate-700 transition hover:border-[#0F766E]/40 hover:bg-teal-50"
               >
 
                 <Settings className="h-4 w-4" />
