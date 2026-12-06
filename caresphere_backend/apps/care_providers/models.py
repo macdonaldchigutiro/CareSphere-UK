@@ -541,3 +541,17 @@ class AvailabilitySlot(models.Model):
 
 # Register workforce models after provider and staff models are defined.
 from .workforce_models import ShiftBlock  # noqa: E402,F401
+
+
+class Settlement(models.Model):
+    os_id = models.CharField(max_length=80, primary_key=True)
+    name = models.CharField(max_length=255, db_index=True)
+    name_key = models.CharField(max_length=255, db_index=True)
+    settlement_type = models.CharField(max_length=80)
+    postcode_district = models.CharField(max_length=12, blank=True)
+    local_authority = models.CharField(max_length=255, blank=True)
+    latitude = models.FloatField()
+    longitude = models.FloatField()
+
+    def __str__(self):
+        return self.name
