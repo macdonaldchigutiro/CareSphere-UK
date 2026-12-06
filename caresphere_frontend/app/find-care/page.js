@@ -641,7 +641,7 @@ export default function FindCarePage() {
 
       {/* HEADER */}
 
-      <header className="border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
+      <header className="cs-header border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between px-5 py-4 lg:px-8">
 
           <BrandLogo width={220} className="" />
@@ -650,7 +650,7 @@ export default function FindCarePage() {
 
             <Link
               href="/saved-providers"
-              className="hidden rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-[#0F766E]/40 hover:bg-teal-50 sm:inline-flex"
+              className="cs-action-secondary hidden rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-[#0F766E]/40 hover:bg-teal-50 sm:inline-flex"
             >
               <Heart className="mr-2 h-4 w-4" />
               Saved providers
@@ -658,7 +658,7 @@ export default function FindCarePage() {
 
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-[#0F766E]/40 hover:bg-teal-50"
+              className="cs-action-secondary inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-[#0F766E]/40 hover:bg-teal-50"
             >
               <ArrowLeft className="h-4 w-4" />
               Dashboard
@@ -1031,7 +1031,7 @@ export default function FindCarePage() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="mt-6 w-full rounded-xl border border-slate-200 py-3 text-sm font-bold text-slate-600 transition hover:bg-slate-50"
+                className="cs-action-secondary mt-6 w-full rounded-xl border border-slate-200 py-3 text-sm font-bold text-slate-600 transition hover:bg-slate-50"
               >
                 Clear filters
               </button>
@@ -1180,7 +1180,7 @@ export default function FindCarePage() {
                     onClick={
                       clearFilters
                     }
-                    className="mt-6 rounded-xl bg-[#0F766E] px-5 py-3 text-sm font-bold text-white"
+                    className="cs-action-primary mt-6 rounded-xl bg-[#0F766E] px-5 py-3 text-sm font-bold text-white"
                   >
                     Clear filters
                   </button>
@@ -1494,7 +1494,7 @@ export default function FindCarePage() {
                               {provider.phone ? (
                                 <a
                                   href={`tel:${provider.phone}`}
-                                  className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                                  className="cs-action-secondary flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
                                 >
                                   <Phone className="h-4 w-4" />
                                   Call
@@ -1508,7 +1508,7 @@ export default function FindCarePage() {
                                   href={provider.external_url}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="flex items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#0D655F]"
+                                  className="cs-action-primary flex items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#0D655F]"
                                 >
                                   View on CQC
                                   <ExternalLink className="h-4 w-4" />
@@ -1516,7 +1516,7 @@ export default function FindCarePage() {
                               ) : (
                                 <Link
                                   href={`/providers/${provider.id}`}
-                                  className="flex items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#0D655F]"
+                                  className="cs-action-primary flex items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#0D655F]"
                                 >
                                   View provider
                                   <ArrowRight className="h-4 w-4" />
