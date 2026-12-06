@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
@@ -27,6 +27,7 @@ import {
   normalisePostcode,
 } from "../lib/postcode";
 import { getDashboardPath } from "../lib/auth";
+import { API_URL } from "../lib/config";
 
 const matchStrategies = [
   {
@@ -67,172 +68,32 @@ const matchStrategies = [
   },
 ];
 
-const providers = [
-  {
-    id: 1,
-    name: "ExcelCare Services",
-    initials: "EC",
-    location: "London",
-    distance: 2.5,
-    price: 25,
-    funding: "Accepts NHS funding",
-    rating: "Outstanding CQC",
-    verified: "DBS Verified",
-    score: 98,
-    specializations: [
-      "Dementia Care",
-      "Mobility Support",
-      "Personal Care",
-      "Medication Management",
-    ],
-    availability: "Available today",
-  },
-  {
-    id: 2,
-    name: "ComfortCare Homes",
-    initials: "CC",
-    location: "Manchester",
-    distance: 5,
-    price: 22,
-    funding: "Local authority funding",
-    rating: "Good CQC",
-    verified: "Insurance Verified",
-    score: 92,
-    specializations: [
-      "Live-in Care",
-      "Respite Care",
-      "Alzheimer's Care",
-      "Companionship",
-    ],
-    availability: "Available this week",
-  },
-  {
-    id: 3,
-    name: "Golden Years Care",
-    initials: "GY",
-    location: "Birmingham",
-    distance: 3,
-    price: 28,
-    funding: "Private pay only",
-    rating: "Outstanding CQC",
-    verified: "Training Certified",
-    score: 95,
-    specializations: [
-      "Palliative Care",
-      "Stroke Recovery",
-      "Diabetes Care",
-      "Night Care",
-    ],
-    availability: "Limited availability",
-  },
-  {
-    id: 4,
-    name: "Family First Care",
-    initials: "FF",
-    location: "Leeds",
-    distance: 4,
-    price: 20,
-    funding: "All funding accepted",
-    rating: "Good CQC",
-    verified: "24/7 Emergency",
-    score: 90,
-    specializations: [
-      "Emergency Care",
-      "Weekend Care",
-      "Holiday Cover",
-      "Transport",
-    ],
-    availability: "24/7 availability",
-  },
-];
-
 function ProviderCard({ provider }) {
+  const external = provider.source === "cqc_directory";
+  const name = provider.company_name || "Care provider";
+  const services = external ? provider.service_types : provider.care_types;
+  const profile = external ? provider.external_url : `/providers/${provider.id}`;
   return (
-    <article className="group overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_12px_40px_rgba(15,23,42,0.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_55px_rgba(15,23,42,0.12)]">
-      <div className="p-6 md:p-7">
-        <div className="mb-6 flex items-start justify-between gap-4">
-          <div className="flex min-w-0 items-start gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0F766E] to-[#2563EB] text-lg font-bold text-white shadow-lg shadow-blue-100">
-              {provider.initials}
-            </div>
-
-            <div className="min-w-0">
-              <h3 className="truncate text-xl font-bold text-slate-950">
-                {provider.name}
-              </h3>
-
-              <div className="mt-2 flex flex-wrap gap-2">
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  {provider.rating}
-                </span>
-
-                <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
-                  <BadgeCheck className="h-3.5 w-3.5" />
-                  {provider.verified}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="shrink-0 text-right">
-            <div className="text-3xl font-extrabold tracking-tight text-[#2563EB]">
-              {provider.score}%
-            </div>
-            <div className="text-xs font-medium uppercase tracking-wide text-slate-400">
-              Match score
-            </div>
+    <article className="min-w-0 rounded-[28px] border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-lg">
+      <div className="flex items-start gap-4">
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#0F766E] text-lg font-bold text-white">{name.trim().split(/\s+/).slice(0,2).map(word => word[0]).join("").toUpperCase()}</div>
+        <div className="min-w-0">
+          <h3 className="break-words text-xl font-bold text-slate-950">{name}</h3>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">{provider.cqc_rating || "Rating not available"}</span>
+            <span className="rounded-full bg-blue-50 px-3 py-1 text-xs text-blue-700">{provider.is_verified ? "CareSphere verified" : external ? "CQC directory" : "Not verified"}</span>
           </div>
         </div>
-
-        <div className="mb-5 space-y-3 rounded-2xl bg-slate-50 p-4">
-          <div className="flex items-center gap-3 text-sm text-slate-600">
-            <MapPin className="h-4 w-4 shrink-0 text-[#0F766E]" />
-            <span>
-              {provider.location} · {provider.distance} miles away
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3 text-sm text-slate-600">
-            <PoundSterling className="h-4 w-4 shrink-0 text-[#0F766E]" />
-            <span>
-              £{provider.price}/hour · {provider.funding}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3 text-sm font-medium text-emerald-700">
-            <Clock className="h-4 w-4 shrink-0" />
-            <span>{provider.availability}</span>
-          </div>
-        </div>
-
-        <div className="mb-6">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-slate-400">
-            Specialisms
-          </p>
-
-          <div className="flex flex-wrap gap-2">
-            {provider.specializations.map((specialization) => (
-              <span
-                key={specialization}
-                className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600"
-              >
-                {specialization}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <button className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50">
-            View profile
-          </button>
-
-          <button className="flex items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#0D655F]">
-            Check availability
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
+      </div>
+      <div className="my-5 space-y-3 rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">
+        <p className="break-words">{[provider.city, provider.county, provider.postcode].filter(Boolean).join(", ") || "Location not listed"}{provider.distance_miles != null ? ` · ${Number(provider.distance_miles).toFixed(1)} miles away` : ""}</p>
+        <p>{provider.hourly_rate_min != null && provider.hourly_rate_min !== "" ? `From £${provider.hourly_rate_min}/hour` : "Contact provider for pricing"}</p>
+        <p>Confirm availability with provider</p>
+      </div>
+      <div className="mb-5 flex flex-wrap gap-2">{(Array.isArray(services) ? services : []).slice(0,4).map((service,i) => <span key={i} className="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-600">{String(service).replaceAll("_"," ")}</span>)}</div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {profile && <a href={profile} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined} className="rounded-xl border border-slate-200 px-4 py-3 text-center text-sm font-bold text-slate-700 hover:bg-slate-50">{external ? "View on CQC" : "View profile"}</a>}
+        {provider.phone && <a href={`tel:${provider.phone}`} className="rounded-xl bg-[#0F766E] px-4 py-3 text-center text-sm font-bold text-white">Call provider</a>}
       </div>
     </article>
   );
@@ -243,7 +104,11 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(false);
   const [selectedStrategy, setSelectedStrategy] = useState("quality");
   const [distance, setDistance] = useState(25);
-  const [budget, setBudget] = useState(500);
+  const [budget] = useState(500);
+  const [recommendationCount, setRecommendationCount] = useState(4);
+  const [filteredProviders, setFilteredProviders] = useState([]);
+  const [recommendationLoading, setRecommendationLoading] = useState(true);
+  const [recommendationError, setRecommendationError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [locationTerm, setLocationTerm] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -323,28 +188,32 @@ export default function Home() {
     router.push(destination);
   };
 
-  const filteredProviders = useMemo(() => {
-    const query = searchTerm.trim().toLowerCase();
-
-    if (!query) {
-      return providers;
-    }
-
-    return providers.filter((provider) => {
-      const searchable = [
-        provider.name,
-        provider.location,
-        provider.rating,
-        provider.verified,
-        provider.funding,
-        ...provider.specializations,
-      ]
-        .join(" ")
-        .toLowerCase();
-
-      return searchable.includes(query);
-    });
-  }, [searchTerm]);
+  useEffect(() => {
+    const controller = new AbortController();
+    setRecommendationLoading(true);
+    setRecommendationError("");
+    const timer = setTimeout(async () => {
+      try {
+        const postcode = isFullUkPostcode(locationTerm);
+        const params = new URLSearchParams({page:"1", page_size:String(recommendationCount), sort:selectedStrategy === "quality" ? "cqc_rating" : selectedStrategy === "distance" && postcode ? "distance" : "best_match"});
+        if (selectedStrategy === "trust") params.set("verification","verified");
+        if (searchTerm.trim()) params.set("q",searchTerm.trim());
+        if (postcode) {
+          params.set("origin_postcode",normalisePostcode(locationTerm));
+          params.set("radius_miles",String(distance));
+        } else if (locationTerm.trim()) params.set("location",locationTerm.trim());
+        const response = await fetch(`${API_URL}/api/care-providers/discovery/?${params}`,{signal:controller.signal});
+        if (!response.ok) throw new Error("Unable to load providers. Check the backend and search details.");
+        const data = await response.json();
+        if (!controller.signal.aborted) setFilteredProviders(Array.isArray(data.results) ? data.results : []);
+      } catch (error) {
+        if (!controller.signal.aborted) {setFilteredProviders([]);setRecommendationError(error.message);}
+      } finally {
+        if (!controller.signal.aborted) setRecommendationLoading(false);
+      }
+    },300);
+    return () => {clearTimeout(timer);controller.abort();};
+  },[searchTerm,locationTerm,distance,selectedStrategy,recommendationCount]);
 
   return (
     <main className="min-h-screen bg-[#F7FAFC] text-slate-950">
@@ -767,6 +636,8 @@ export default function Home() {
                     <button
                       key={strategy.id}
                       type="button"
+                      disabled={["budget","family","emergency"].includes(strategy.id) || (strategy.id === "distance" && !isFullUkPostcode(locationTerm))}
+                      aria-pressed={isActive}
                       onClick={() => setSelectedStrategy(strategy.id)}
                       className={`flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition ${
                         isActive
@@ -790,7 +661,7 @@ export default function Home() {
                         </div>
 
                         <div className="text-xs text-slate-500">
-                          {strategy.description}
+                          {["budget","family","emergency"].includes(strategy.id) ? "Coming soon" : strategy.id === "distance" && !isFullUkPostcode(locationTerm) ? "Enter a full postcode" : strategy.description}
                         </div>
                       </div>
 
@@ -852,7 +723,7 @@ export default function Home() {
                 <div>
                   <div className="mb-3 flex items-center justify-between">
                     <label className="text-sm font-bold text-slate-800">
-                      Weekly budget
+                      Weekly budget (coming soon)
                     </label>
 
                     <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
@@ -866,9 +737,7 @@ export default function Home() {
                     max="2000"
                     step="50"
                     value={budget}
-                    onChange={(event) =>
-                      setBudget(Number(event.target.value))
-                    }
+                    disabled aria-label="Weekly budget (coming soon)"
                     className="w-full accent-[#2563EB]"
                   />
                 </div>
@@ -887,7 +756,7 @@ export default function Home() {
 
           {/* PROVIDERS */}
 
-          <div id="providers">
+          <div id="providers" className="min-w-0">
             <div className="mb-7 rounded-[26px] border border-slate-200 bg-white p-4 shadow-sm md:p-5">
               <div className="relative">
                 <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
@@ -913,27 +782,27 @@ export default function Home() {
             <div className="mb-7 flex flex-col justify-between gap-3 md:flex-row md:items-end">
               <div>
                 <p className="text-sm font-semibold text-[#0F766E]">
-                  Recommended for you
+                  Explore care providers
                 </p>
 
                 <h2 className="mt-1 text-2xl font-black tracking-tight text-slate-950 md:text-3xl">
-                  {isLoading
+                  {recommendationLoading
                     ? "Finding your best matches..."
                     : "Top care providers"}
                 </h2>
 
                 <p className="mt-1 text-sm text-slate-500">
-                  Ranked by your selected preferences and care needs.
+                  Ranked using available directory information and supported preferences.
                 </p>
               </div>
 
               <div className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-500">
-                {filteredProviders.length} shown
+                <label htmlFor="recommendation-count">Show </label><select id="recommendation-count" value={recommendationCount} onChange={event => setRecommendationCount(Number(event.target.value))} className="bg-white font-bold text-slate-700">{[4,8,12,20].map(count => <option key={count} value={count}>{count}</option>)}</select> · {recommendationLoading ? "Loading" : `${filteredProviders.length} shown`}
               </div>
             </div>
 
-            {isLoading ? (
-              <div className="grid gap-6 xl:grid-cols-2">
+            {recommendationLoading ? (
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                 {[1, 2, 3, 4].map((item) => (
                   <div
                     key={item}
@@ -948,8 +817,10 @@ export default function Home() {
                   </div>
                 ))}
               </div>
+            ) : recommendationError ? (
+              <p role="alert" className="rounded-2xl bg-red-50 p-5 text-red-700">{recommendationError}</p>
             ) : filteredProviders.length > 0 ? (
-              <div className="grid gap-6 xl:grid-cols-2">
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                 {filteredProviders.map((provider) => (
                   <ProviderCard
                     key={provider.id}
