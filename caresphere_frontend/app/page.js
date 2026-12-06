@@ -1,5 +1,7 @@
 "use client";
 
+import BrandLogo from "../components/BrandLogo";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -224,9 +226,7 @@ export default function Home() {
 
       <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between px-5 py-4 lg:px-8">
-          <Link href="/" aria-label="CareSphere UK home" className="flex min-w-0 shrink-0 items-center">
-            <img src="/images/caresphere-approved-logo.png" alt="CareSphere UK - Care with confidence" className="block h-auto w-[180px] max-w-full sm:w-[220px]" />
-          </Link>
+          <BrandLogo width={220} className="" />
 
           <nav className="hidden items-center gap-8 lg:flex">
             <a
@@ -1039,9 +1039,7 @@ export default function Home() {
 
       <footer className="border-t border-slate-200 bg-[#F8FAFC]">
         <div className="mx-auto flex max-w-[1500px] flex-col gap-6 px-5 py-10 md:flex-row md:items-center md:justify-between lg:px-8">
-          <Link href="/" aria-label="CareSphere UK home" className="inline-flex w-fit items-center">
-            <img src="/images/caresphere-approved-logo.png" alt="CareSphere UK - Care with confidence" className="block h-auto w-[200px] max-w-full" />
-          </Link>
+          <BrandLogo width={220} className="w-fit" />
 
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-slate-500">
             <a
