@@ -1,5 +1,7 @@
 "use client";
 
+import BrandLogo from "../../components/BrandLogo";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -12,7 +14,7 @@ import {
   CheckCircle2,
   ExternalLink,
   Heart,
-  HeartHandshake,
+
   Loader2,
   MapPin,
   Phone,
@@ -642,27 +644,7 @@ export default function FindCarePage() {
       <header className="border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between px-5 py-4 lg:px-8">
 
-          <Link
-            href="/"
-            className="flex items-center gap-3"
-          >
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#087C76] to-[#16A89D] text-white shadow-[0_8px_22px_rgba(8,124,118,0.24)]">
-              <HeartHandshake className="h-6 w-6" />
-            </div>
-
-            <div>
-              <div className="text-xl font-extrabold tracking-tight">
-                CareSphere
-                <span className="text-[#0F766E]">
-                  {" "}UK
-                </span>
-              </div>
-
-              <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-                Care with confidence
-              </div>
-            </div>
-          </Link>
+          <BrandLogo width={220} className="" />
 
           <div className="flex items-center gap-3">
 
