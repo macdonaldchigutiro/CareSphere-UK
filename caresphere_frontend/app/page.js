@@ -224,21 +224,8 @@ export default function Home() {
 
       <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between px-5 py-4 lg:px-8">
-          <Link href="/" className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0F766E] text-white shadow-md">
-              <HeartHandshake className="h-6 w-6" />
-            </div>
-
-            <div>
-              <div className="text-xl font-extrabold tracking-tight text-slate-950">
-                CareSphere
-                <span className="text-[#0F766E]"> UK</span>
-              </div>
-
-              <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-                Care with confidence
-              </div>
-            </div>
+          <Link href="/" aria-label="CareSphere UK home" className="flex min-w-0 shrink-0 items-center">
+            <img src="/images/caresphere-approved-logo.png" alt="CareSphere UK - Care with confidence" className="block h-auto w-[180px] max-w-full sm:w-[220px]" />
           </Link>
 
           <nav className="hidden items-center gap-8 lg:flex">
@@ -1052,21 +1039,9 @@ export default function Home() {
 
       <footer className="border-t border-slate-200 bg-[#F8FAFC]">
         <div className="mx-auto flex max-w-[1500px] flex-col gap-6 px-5 py-10 md:flex-row md:items-center md:justify-between lg:px-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F766E] text-white">
-              <HeartHandshake className="h-5 w-5" />
-            </div>
-
-            <div>
-              <div className="font-extrabold text-slate-950">
-                CareSphere UK
-              </div>
-
-              <div className="text-xs text-slate-500">
-                Care with confidence
-              </div>
-            </div>
-          </div>
+          <Link href="/" aria-label="CareSphere UK home" className="inline-flex w-fit items-center">
+            <img src="/images/caresphere-approved-logo.png" alt="CareSphere UK - Care with confidence" className="block h-auto w-[200px] max-w-full" />
+          </Link>
 
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-slate-500">
             <a
