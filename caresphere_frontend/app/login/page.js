@@ -1,5 +1,7 @@
 "use client";
 
+import BrandLogo from "../../components/BrandLogo";
+
 import {
   Suspense,
   useState,
@@ -16,7 +18,7 @@ import {
   ArrowLeft,
   Eye,
   EyeOff,
-  HeartHandshake,
+
   LockKeyhole,
   Mail,
   ShieldCheck,
@@ -184,9 +186,7 @@ function LoginContent() {
 
           <div className="absolute -bottom-32 right-0 h-96 w-96 rounded-full bg-blue-600/20 blur-3xl" />
 
-          <Link href="/" aria-label="CareSphere home" className="cs-login-brand relative z-10 w-fit">
-  <img src="/images/caresphere-approved-logo.png" alt="CareSphere UK - Care with confidence" style={{ width: 300, maxWidth: "100%", height: "auto", display: "block" }} />
-</Link>
+          <BrandLogo onDark width={300} className="cs-login-brand relative z-10 w-fit" />
 
           <div className="relative z-10 max-w-xl">
 
@@ -229,9 +229,7 @@ function LoginContent() {
 
           <div className="w-full max-w-md">
 
-            <Link href="/" aria-label="CareSphere home" className="mb-10 inline-flex lg:hidden">
-  <img src="/images/caresphere-approved-logo.png" alt="CareSphere UK" style={{ width: 240, maxWidth: "100%", height: "auto" }} />
-</Link>
+            <BrandLogo width={240} className="mb-10 inline-flex lg:hidden" />
 
             <div className="mb-8">
 
