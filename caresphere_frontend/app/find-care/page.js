@@ -74,6 +74,7 @@ export default function FindCarePage() {
     useState(null);
 
   const [error, setError] = useState("");
+  const [placeChoices, setPlaceChoices] = useState([]);
   const [message, setMessage] = useState("");
 
   // Carry a homepage search into the full discovery experience. Reading the
@@ -83,6 +84,7 @@ export default function FindCarePage() {
     const query = params.get("q")?.trim();
     const location =
       params.get("origin_postcode")?.trim() ||
+      params.get("origin_place")?.trim() ||
       params.get("location")?.trim();
     const radius = params.get("radius_miles")?.trim();
     const sort = params.get("sort")?.trim();
@@ -114,10 +116,10 @@ export default function FindCarePage() {
   const isPostcodeSearch = isFullUkPostcode(locationTerm);
 
   useEffect(() => {
-    if (sortBy === "distance" && !isPostcodeSearch) {
+    if (queryReady && sortBy === "distance" && !locationTerm.trim()) {
       setSortBy("best_match");
     }
-  }, [isPostcodeSearch, sortBy]);
+  }, [queryReady, locationTerm, sortBy]);
 
   // ======================================================
   // LOAD DISCOVERY RESULTS
@@ -136,6 +138,7 @@ export default function FindCarePage() {
       try {
         setLoading(true);
         setError("");
+        setPlaceChoices([]);
 
         const params = new URLSearchParams({
           page: String(page),
@@ -159,7 +162,8 @@ export default function FindCarePage() {
           params.set("origin_postcode", normalisePostcode(locationTerm));
           params.set("radius_miles", radiusMiles);
         } else if (locationTerm.trim()) {
-          params.set("location", locationTerm.trim());
+          params.set("origin_place", locationTerm.trim());
+          params.set("radius_miles", radiusMiles);
         }
 
         const response = await fetch(
@@ -169,7 +173,10 @@ export default function FindCarePage() {
 
         if (!response.ok) {
           const problem = await response.json().catch(() => ({}));
+          if (controller.signal.aborted) return;
+          setPlaceChoices(Array.isArray(problem.choices) ? problem.choices : []);
           const detail =
+            problem.origin_place ||
             problem.origin_postcode?.[0] ||
             problem.radius_miles?.[0] ||
             problem.sort?.[0] ||
@@ -750,6 +757,7 @@ export default function FindCarePage() {
         {error && (
           <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-semibold text-red-700">
             {error}
+            {placeChoices.map(place => <button key={place.os_id} type="button" className="mt-2 block rounded-xl border bg-white px-4 py-2 text-left text-slate-800" onClick={() => setLocationTerm(`${place.name}, ${place.os_id}`)}>{place.name} — {place.local_authority} {place.postcode_district}</button>)}
           </div>
         )}
 
@@ -829,7 +837,7 @@ export default function FindCarePage() {
                     CQC rating
                   </option>
 
-                  <option value="distance" disabled={!isPostcodeSearch}>
+                  <option value="distance" disabled={!locationTerm.trim()}>
                     Nearest first
                   </option>
 
@@ -858,14 +866,14 @@ export default function FindCarePage() {
                   max="50"
                   value={radiusMiles}
                   onChange={(event) => setRadiusMiles(event.target.value)}
-                  disabled={!isPostcodeSearch}
+                  disabled={!locationTerm.trim()}
                   className="w-full accent-[#0F766E] disabled:cursor-not-allowed disabled:opacity-40"
                 />
 
                 <p className="mt-2 text-xs leading-5 text-slate-500">
                   {isPostcodeSearch
                     ? `Using ${normalisePostcode(locationTerm)} as the centre.`
-                    : "Enter a full postcode to use distance and radius."}
+                    : locationTerm.trim() ? "Using the settlement centre for approximate distances." : "Enter a town or full postcode to use distance and radius."}
                 </p>
 
               </div>
@@ -1082,10 +1090,10 @@ export default function FindCarePage() {
                 Showing providers within{" "}
                 <span className="font-bold">
                   {distanceSearch.radius_miles} miles of{" "}
-                  {distanceSearch.origin_postcode}
+                  {distanceSearch.origin_place || distanceSearch.origin_postcode}
                 </span>
                 . Distances are approximate straight-line distances between
-                postcode centres, not driving distances.
+                location centres, not driving distances.
               </div>
             )}
 
