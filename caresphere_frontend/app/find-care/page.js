@@ -54,6 +54,10 @@ export default function FindCarePage() {
   const [sourceFilter, setSourceFilter] = useState("all");
   const [careTypeFilter, setCareTypeFilter] = useState("");
   const [sortBy, setSortBy] = useState("best_match");
+  const [budget, setBudget] = useState("500");
+  const [weeklyHours, setWeeklyHours] = useState("20");
+  const [knownPricingOnly, setKnownPricingOnly] = useState(false);
+  const validBudget = Number(budget) > 0 && Number(budget) <= 1000000 && Number(weeklyHours) > 0 && Number(weeklyHours) <= 168;
   const [radiusMiles, setRadiusMiles] = useState("25");
   const [distanceSearch, setDistanceSearch] = useState({
     enabled: false,
@@ -111,10 +115,16 @@ export default function FindCarePage() {
       setRadiusMiles(radius);
     }
 
-    if (["best_match", "cqc_rating", "distance", "name"].includes(sort)) {
+    if (["best_match", "cqc_rating", "distance", "name", "budget"].includes(sort)) {
       setSortBy(sort);
     }
 
+    if (sort === "budget") {
+      setCareTypeFilter("domiciliary");
+      setBudget(params.get("weekly_budget") ?? "500");
+      setWeeklyHours(params.get("weekly_hours") ?? "20");
+      setKnownPricingOnly(params.get("include_unknown_pricing") === "false");
+    } else if (params.get("care_type")) setCareTypeFilter(params.get("care_type"));
     setQueryReady(true);
   }, []);
 
@@ -159,7 +169,13 @@ export default function FindCarePage() {
           params.set("q", searchTerm.trim());
         }
 
-        if (careTypeFilter) {
+        if (sortBy === "budget") {
+          if (!validBudget) throw new Error("Enter a positive weekly budget up to £1,000,000 and care hours up to 168.");
+          params.set("weekly_budget", budget);
+          params.set("weekly_hours", weeklyHours);
+          params.set("include_unknown_pricing", String(!knownPricingOnly));
+          params.set("care_type", "domiciliary");
+        } else if (careTypeFilter) {
           params.set("care_type", careTypeFilter);
         }
 
@@ -185,11 +201,12 @@ export default function FindCarePage() {
             problem.origin_postcode?.[0] ||
             problem.radius_miles?.[0] ||
             problem.sort?.[0] ||
-            problem.detail;
+            problem.budget || problem.care_type || problem.detail;
           throw new Error(detail || "Unable to load care providers.");
         }
 
         const data = await response.json();
+        if (controller.signal.aborted) return;
 
         setProviders(
           Array.isArray(data.results)
@@ -273,6 +290,7 @@ export default function FindCarePage() {
     selectedPlace,
     radiusMiles,
     sortBy,
+    budget, weeklyHours, knownPricingOnly, validBudget,
     page,
   ]);
 
@@ -288,6 +306,7 @@ export default function FindCarePage() {
     locationTerm,
     radiusMiles,
     sortBy,
+    budget, weeklyHours, knownPricingOnly,
   ]);
 
   // ======================================================
@@ -646,6 +665,7 @@ export default function FindCarePage() {
     setCareTypeFilter("");
     setSortBy("best_match");
     setRadiusMiles("25");
+    setBudget("500"); setWeeklyHours("20"); setKnownPricingOnly(false);
     setPage(1);
   };
 
@@ -830,9 +850,7 @@ export default function FindCarePage() {
 
                 <select
                   value={sortBy}
-                  onChange={(event) =>
-                    setSortBy(event.target.value)
-                  }
+                  onChange={(event) => { setSortBy(event.target.value); if (event.target.value === "budget") setCareTypeFilter("domiciliary"); }}
                   className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#0F766E]"
                 >
                   <option value="best_match">
@@ -847,6 +865,7 @@ export default function FindCarePage() {
                     Nearest first
                   </option>
 
+                  <option value="budget">Budget friendly</option>
                   <option value="name">
                     Provider name
                   </option>
@@ -854,6 +873,13 @@ export default function FindCarePage() {
 
               </div>
 
+              {sortBy === "budget" && <div className="mt-5 space-y-3 rounded-xl border border-teal-200 bg-teal-50 p-3">
+                <label className="block text-sm font-bold">Weekly budget (£)<input type="number" min="1" max="1000000" value={budget} onChange={e => setBudget(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2" /></label>
+                <label className="block text-sm font-bold">Weekly care hours<input type="number" min="1" max="168" step="0.5" value={weeklyHours} onChange={e => setWeeklyHours(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2" /></label>
+                <p className="text-sm text-teal-900">Affordable hourly rate: <strong>{validBudget ? formatPrice(Number(budget)/Number(weeklyHours)) : "—"}</strong></p>
+                <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={knownPricingOnly} onChange={e => setKnownPricingOnly(e.target.checked)} className="mt-1 accent-teal-700" /> Hide providers with unknown pricing</label>
+                <p className="text-xs text-slate-600">Hourly domiciliary care only. Estimates are not quotations.</p>
+              </div>}
               <div className="mt-5">
 
                 <div className="mb-3 flex items-center justify-between gap-3">
@@ -892,6 +918,7 @@ export default function FindCarePage() {
 
                 <select
                   value={careTypeFilter}
+                  disabled={sortBy === "budget"}
                   onChange={(event) =>
                     setCareTypeFilter(
                       event.target.value
@@ -1160,6 +1187,7 @@ export default function FindCarePage() {
               </div>
             )}
 
+            {sortBy === "budget" && !loading && !error && !providers.some(p => p.affordability?.status === "within_budget") && <p className="mb-5 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm text-teal-900">No providers with estimated within-budget pricing on this page. {knownPricingOnly ? "Turn off the unknown pricing filter to explore directory providers." : "Contact providers for a quotation."}</p>}
             {loading && (
               <div className="rounded-[28px] border border-slate-200 bg-white px-6 py-20 text-center">
 
@@ -1417,6 +1445,7 @@ export default function FindCarePage() {
 
                             </div>
 
+                            {provider.affordability && <div className="mt-4 rounded-xl border border-teal-100 bg-teal-50 p-3 text-sm text-slate-800"><p className="font-bold">{({within_budget:"Estimated within budget",above_budget:"Estimated above budget",quote_required:"Quotation required",pricing_unknown:"Pricing not available"})[provider.affordability.status]}</p>{provider.affordability.weekly_cost_min != null && <p>Estimated weekly cost: {formatPrice(provider.affordability.weekly_cost_min)}{provider.affordability.weekly_cost_max != null ? " – " + formatPrice(provider.affordability.weekly_cost_max) : " minimum"}</p>}<p className="mt-1 text-xs">Confirm final fees with provider.</p></div>}
                             {Array.isArray(provider.match_reasons) &&
                               provider.match_reasons.length > 0 && (
                                 <div className="mt-5">
