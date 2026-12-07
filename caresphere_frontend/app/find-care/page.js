@@ -238,10 +238,8 @@ export default function FindCarePage() {
           return;
         }
 
-        console.error(
-          "Provider loading error:",
-          err
-        );
+        if (controller.signal.aborted) return;
+        // Expected search validation errors belong in the inline message, not the development overlay.
 
         setError(
           err instanceof TypeError
@@ -270,7 +268,7 @@ export default function FindCarePage() {
 
     const debounce = window.setTimeout(
       loadProviders,
-      searchTerm.trim() || locationTerm.trim() ? 300 : 0
+      locationTerm.trim() ? 700 : searchTerm.trim() ? 300 : 0
     );
 
     return () => {
