@@ -41,6 +41,10 @@ import { API_URL } from "../../lib/config";
 export default function ProviderDashboardPage() {
   const router = useRouter();
   const [isNewAccount, setIsNewAccount] = useState(false);
+  const [setupProfile, setSetupProfile] = useState(null);
+  const [setupUnavailable, setSetupUnavailable] = useState(false);
+
+
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -53,6 +57,15 @@ export default function ProviderDashboardPage() {
     user,
     setUser,
   ] = useState(null);
+  useEffect(() => {
+    if (user?.user_type !== "provider") return;
+    let active = true;
+    authFetch(`${API_URL}/api/care-providers/my-profile/`)
+      .then(response => { if (!response?.ok) throw new Error("Profile unavailable"); return response.json(); })
+      .then(data => { if (active) { setSetupProfile(data); setSetupUnavailable(false); } })
+      .catch(() => { if (active) setSetupUnavailable(true); });
+    return () => { active = false; };
+  }, [user?.user_type]);
 
   const [
     bookings,
@@ -1490,6 +1503,26 @@ export default function ProviderDashboardPage() {
             WELCOME
         ================================================== */}
 
+        {setupUnavailable && <p className="mb-5 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600">Profile setup status is unavailable. <Link href="/provider-profile" className="font-semibold text-teal-700">Open company profile</Link></p>}
+        {setupProfile && (() => {
+          const p = setupProfile;
+          const present = value => Boolean(String(value ?? "").trim());
+          const basics = [
+            ["Business information", present(p.company_name) && present(p.business_type), "business-information"],
+            ["Contact details", present(p.phone) && present(p.email), "contact-details"],
+            ["Business address", ["address_line1","city","county","postcode","country"].every(key => present(p[key])), "business-address"],
+            ["Care services", Array.isArray(p.care_types) && p.care_types.length > 0, "care-services"],
+          ];
+          const done = basics.filter(item => item[1]).length;
+          return <section className="mb-7 rounded-[22px] border border-[#E3E9E7] bg-white p-5 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-teal-700">Provider onboarding</p><h2 className="mt-2 font-serif text-2xl font-semibold">Get your organisation ready</h2></div><Link href="/provider-profile" className="rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white">Open company profile</Link></div>
+            <p className="mt-3 text-sm text-slate-600">{done} of 4 basic profile sections completed</p>
+            <div role="progressbar" aria-label="Basic profile completion" aria-valuemin={0} aria-valuemax={4} aria-valuenow={done} className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-200"><div className="h-full rounded-full bg-teal-600" style={{width: `${done * 25}%`}} /></div>
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">{basics.map(([label, complete, id]) => <Link key={id} href={`/provider-profile#${id}`} className="flex items-center gap-2 rounded-xl border border-slate-200 p-3 text-sm hover:bg-teal-50">{complete ? <CheckCircle2 size={18} className="text-teal-700"/> : <span className="h-4 w-4 rounded-full border border-slate-400"/>}<span>{label}</span><span className="ml-auto text-xs text-slate-500">{complete ? "Complete" : "To do"}</span></Link>)}</div>
+            <div className="mt-4 flex flex-wrap gap-2">{[["Pricing & funding","pricing-funding"],["Capacity & availability","capacity-availability"],["Compliance & verification","compliance-verification"]].map(([label,id]) => <Link key={id} href={`/provider-profile#${id}`} className="rounded-xl border border-slate-200 px-3 py-2 text-sm text-teal-800">Review {label.toLowerCase()}</Link>)}</div>
+            <p className="mt-4 text-sm text-slate-600">Verification: <strong>{p.verification_badge || p.verification_status || "Not recorded"}</strong>. Profile completion does not constitute approval or confirm availability.</p>
+          </section>;
+        })()}
         <ProviderCommandCentre name={getFirstName()} greeting={isNewAccount ? "Welcome" : getGreeting()} live={liveOperations} staffCount={staffMembers.length} coverage={next72HourCoverage} scheduled={next72HourBookings} uncovered={next72HourUncovered} attention={primaryAttentionBooking} matches={primaryAttentionMatches} recipientName={getCareRecipientName} formatDate={formatDate} week={sevenDayCoverage} onFilter={setActiveFilter} />
         <section className="cs-enter mt-7 rounded-[22px] border border-[#E3E9E7] bg-white p-5 shadow-[0_8px_24px_rgba(18,37,32,0.04)] sm:p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
