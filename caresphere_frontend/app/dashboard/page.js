@@ -44,7 +44,6 @@ export default function DashboardPage() {
     const params = new URLSearchParams(window.location.search);
     const isNew = params.get("new") === "1";
     setIsNewAccount(isNew);
-    if (isNew) window.history.replaceState({}, "", window.location.pathname);
   }, []);
 
   const [savedProvidersCount, setSavedProvidersCount] =
@@ -708,7 +707,7 @@ export default function DashboardPage() {
 
               <h1 className="mt-3 text-4xl font-black tracking-tight md:text-5xl">
 
-                {isNewAccount ? "Welcome," : "Welcome back,"}{" "}
+                {isNewAccount ? "Welcome to CareSphere," : "Welcome back,"}{" "}
                 {displayName}.
 
               </h1>
