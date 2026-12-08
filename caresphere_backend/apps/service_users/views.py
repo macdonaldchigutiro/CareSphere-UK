@@ -72,3 +72,17 @@ class ServiceUserProfileViewSet(viewsets.ModelViewSet):
         serializer,
     ):
         serializer.save(managed_by=self.request.user)
+
+    def require_manager(self, instance):
+        user = self.request.user
+        if not (user.is_staff or user.is_superuser or instance.managed_by_id == user.pk):
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied('Only the care profile manager can change this profile.')
+
+    def perform_update(self, serializer):
+        self.require_manager(serializer.instance)
+        serializer.save()
+
+    def perform_destroy(self, instance):
+        self.require_manager(instance)
+        instance.delete()
