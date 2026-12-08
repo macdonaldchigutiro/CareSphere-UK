@@ -41,6 +41,70 @@ export default function FindCarePage() {
 
   const [providers, setProviders] = useState([]);
   const [familyMode, setFamilyMode] = useState(false);
+  const [familyStatus, setFamilyStatus] = useState("loading");
+  const [familyCircles, setFamilyCircles] = useState([]);
+  const [circleId, setCircleId] = useState("");
+  const [shortlist, setShortlist] = useState([]);
+  const [shortlistReady, setShortlistReady] = useState(false);
+  const [familyError, setFamilyError] = useState("");
+  const [familyBusy, setFamilyBusy] = useState(false);
+  const [showShortlist, setShowShortlist] = useState(false);
+  const activeCircle = familyCircles.find(c => c.id === circleId);
+  const familyLogin = () => router.push(createLoginUrl(window.location.pathname + window.location.search));
+
+  useEffect(() => {
+    if (!familyMode) return;
+    if (!getAuthStorage()) { setFamilyStatus("guest"); return; }
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await authFetch(`${API_URL}/api/family/shortlist/circles/`);
+        if (cancelled) return;
+        if (!response || response.status === 401) { setFamilyStatus("guest"); return; }
+        if (!response.ok) throw new Error("Unable to load your care circles.");
+        const data = await response.json();
+        if (cancelled) return;
+        setFamilyCircles(data);
+        setCircleId(data.length === 1 ? data[0].id : "");
+        setFamilyStatus("ready");
+      } catch (err) { if (!cancelled) { setFamilyStatus("error"); setFamilyError(err.message); } }
+    })();
+    return () => { cancelled = true; };
+  }, [familyMode]);
+
+  useEffect(() => {
+    setShortlist([]); setShortlistReady(false); setShowShortlist(false);
+    if (!circleId) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await authFetch(`${API_URL}/api/family/shortlist/?care_circle=${encodeURIComponent(circleId)}`);
+        if (!response?.ok) throw new Error("Unable to load the shared shortlist.");
+        const data = await response.json();
+        if (!cancelled) {
+          setShortlist(Array.isArray(data) ? data : data.results || []);
+          setShortlistReady(true);
+        }
+      } catch (err) { if (!cancelled) setFamilyError(err.message); }
+    })();
+    return () => { cancelled = true; };
+  }, [circleId]);
+
+  const addFamilyProvider = async (provider) => {
+    if (!activeCircle?.can_write || !shortlistReady || familyBusy) return;
+    setFamilyBusy(true); setFamilyError("");
+    try {
+      const field = provider.source === "cqc_directory" ? "external_provider" : "provider";
+      const response = await authFetch(`${API_URL}/api/family/shortlist/`, {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({care_circle: circleId, [field]: provider.id})
+      });
+      if (!response?.ok) throw new Error("Could not add this provider. It may already be shortlisted or your permissions may have changed.");
+      const entry = await response.json();
+      setShortlist(items => [entry, ...items]);
+    } catch (err) { setFamilyError(err.message); }
+    finally { setFamilyBusy(false); }
+  };
   const [savedProviders, setSavedProviders] = useState({});
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -726,7 +790,25 @@ export default function FindCarePage() {
 
           </div>
 
-          {familyMode && <div className="mt-5 max-w-2xl rounded-2xl border border-white/20 bg-white/10 p-4 text-sm text-white"><p className="font-semibold">Your Family Care Circle</p><p className="mt-1 text-slate-200">Create or manage a care recipient and their circle from your dashboard. Shared shortlist controls will be available in the next integration step.</p><Link href="/dashboard" className="mt-3 inline-flex font-semibold text-[#6EE7D8] underline">Open dashboard</Link></div>}
+          {familyMode && <div className="mt-5 max-w-2xl rounded-2xl border border-white/20 bg-white/10 p-5 text-sm text-white">
+            <p className="font-semibold">Your Family Care Circle</p>
+            {familyStatus === "loading" && <p className="mt-2">Loading your circles…</p>}
+            {familyStatus === "guest" && <div className="mt-2"><p>Sign in to shortlist providers with your family.</p><button onClick={familyLogin} className="mt-3 font-semibold text-[#6EE7D8] underline">Sign in</button> <Link href="/register" className="ml-4 text-[#6EE7D8] underline">Register</Link></div>}
+            {familyStatus === "ready" && familyCircles.length === 0 && <div className="mt-2"><p>Create a care recipient and join or create their Family Care Circle.</p><Link href="/dashboard" className="mt-3 inline-flex font-semibold text-[#6EE7D8] underline">Open dashboard</Link></div>}
+            {familyStatus === "ready" && familyCircles.length > 0 && <>
+              <label className="mt-3 block">Care recipient and circle
+                <select disabled={familyBusy} value={circleId} onChange={e => {setCircleId(e.target.value);setFamilyError("");}} className="mt-2 w-full rounded-xl bg-white p-3 text-slate-900">
+                  <option value="">Select a care circle</option>
+                  {familyCircles.map(c => <option key={c.id} value={c.id}>{c.service_user_name} — {c.name}</option>)}
+                </select>
+              </label>
+              {activeCircle && <div className="mt-3"><p>{activeCircle.can_write ? "You can add providers to this shared shortlist." : "You have read-only access to this shortlist."}</p>
+                <button disabled={!shortlistReady} onClick={() => setShowShortlist(v => !v)} className="mt-3 rounded-xl bg-white px-4 py-2 font-bold text-teal-900 disabled:opacity-50">{showShortlist ? "Hide" : "View"} shared shortlist ({shortlistReady ? shortlist.length : "…"})</button>
+                {showShortlist && <div className="mt-3 space-y-2">{shortlist.length === 0 ? <p>No providers shortlisted yet.</p> : shortlist.map(item => <div key={item.id} className="rounded-xl bg-white/10 p-3"><p className="font-semibold">{item.provider_details.name}</p><p>{item.provider_details.postcode} · {item.provider_details.cqc_rating || "Rating unavailable"}</p></div>)}</div>}
+              </div>}
+            </>}
+            {familyError && <p role="alert" className="mt-3 rounded-lg bg-white p-2 text-red-800">{familyError}</p>}
+          </div>}
           <div className="mt-9 grid max-w-5xl gap-3 rounded-[24px] border border-white/10 bg-white/10 p-3 shadow-2xl backdrop-blur md:grid-cols-[1fr_0.85fr]">
 
             <div className="relative">
@@ -1533,6 +1615,11 @@ export default function FindCarePage() {
 
                             </div>
 
+                            {familyMode && <div className="mt-5">
+                              <button type="button" disabled={familyStatus !== "guest" && (!activeCircle?.can_write || !shortlistReady || familyBusy || shortlist.some(item => String(isExternal ? item.external_provider : item.provider) === String(provider.id)))} onClick={() => familyStatus === "guest" ? familyLogin() : addFamilyProvider(provider)} className="w-full rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm font-bold text-teal-900 disabled:opacity-50">
+                                {familyStatus === "guest" ? "Sign in to shortlist" : shortlist.some(item => String(isExternal ? item.external_provider : item.provider) === String(provider.id)) ? "Added to family shortlist" : "Add to family shortlist"}
+                              </button>
+                            </div>}
                             <div className="mt-6 grid grid-cols-2 gap-3 border-t border-slate-100 pt-5">
 
                               {provider.phone ? (
