@@ -1,6 +1,8 @@
 """Shared provider shortlist API, scoped to active care circle membership."""
 from django.db import IntegrityError, transaction
 from rest_framework import serializers, permissions, viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from apps.care_providers.models import CareProvider, ExternalProviderLocation
 from .models import CareCircle, CareCircleMember, FamilyShortlist
@@ -62,6 +64,14 @@ class FamilyShortlistViewSet(viewsets.ModelViewSet):
     serializer_class = FamilyShortlistSerializer
     permission_classes = [permissions.IsAuthenticated]
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    @action(detail=False, methods=["get"], url_path="circles")
+    def circles(self, request):
+        writable = set(allowed_circles(request.user, write=True).values_list("pk", flat=True))
+        circles = allowed_circles(request.user).select_related("service_user")
+        return Response([{"id": str(c.pk), "name": c.name, "service_user": str(c.service_user_id),
+                          "service_user_name": c.service_user.full_name, "can_write": c.pk in writable}
+                         for c in circles])
 
     def get_queryset(self):
         qs = FamilyShortlist.objects.filter(care_circle__in=allowed_circles(self.request.user)).select_related("provider", "external_provider")
