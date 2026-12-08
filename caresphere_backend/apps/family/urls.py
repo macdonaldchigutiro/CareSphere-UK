@@ -10,7 +10,10 @@ from .views import (
     SavedProviderViewSet,
 )
 
+from .shortlist import FamilyShortlistViewSet
+
 router = DefaultRouter()
+router.register("shortlist", FamilyShortlistViewSet, basename="family-shortlist")
 
 
 router.register(
