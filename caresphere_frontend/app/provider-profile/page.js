@@ -725,7 +725,7 @@ export default function ProviderProfilePage() {
     <main className="min-h-screen bg-slate-50">
 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mb-8 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+        <div className="cs-cosmic-heading mb-8 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
           <div>
             <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-teal-700">
               Company profile
@@ -798,7 +798,7 @@ export default function ProviderProfilePage() {
             <h2 className="font-bold text-slate-900">Profile setup</h2>
             <span className="text-sm font-semibold text-teal-700">{completed} of {requiredSections.length} basic sections completed</span>
           </div>
-          <div role="progressbar" aria-label="Saved basic profile progress" aria-valuenow={completed} aria-valuemin={0} aria-valuemax={requiredSections.length} className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-200"><div className="h-full rounded-full bg-teal-600 transition-all" style={{ width: `${100 * completed / requiredSections.length}%` }} /></div>
+          <div role="progressbar" aria-label="Saved basic profile progress" aria-valuenow={completed} aria-valuemin={0} aria-valuemax={requiredSections.length} className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-200"><div className="cs-cosmic-progress h-full rounded-full transition-all" style={{ width: `${100 * completed / requiredSections.length}%` }} /></div>
           <p className="mt-2 text-sm text-slate-500">Based on saved profile details. This is not verification or approval to publish.</p>
           <nav aria-label="Profile sections" className="mt-4 flex flex-wrap gap-2">
             {sections.map(([title, done]) => (
