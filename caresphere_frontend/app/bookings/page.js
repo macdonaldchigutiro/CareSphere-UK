@@ -221,7 +221,7 @@ export default function BookingsPage() {
 
           if (!response.ok) {
             throw new Error(
-              "Unable to load your bookings."
+              "Unable to load your enquiries."
             );
           }
 
@@ -248,7 +248,7 @@ export default function BookingsPage() {
 
           setError(
             err.message ||
-              "We couldn't load your bookings."
+              "We couldn't load your enquiries."
           );
         } finally {
           setLoading(
@@ -331,7 +331,7 @@ export default function BookingsPage() {
       ) {
         const confirmed =
           window.confirm(
-            "Are you sure you want to cancel this booking?"
+            "Are you sure you want to withdraw this enquiry?"
           );
 
         if (!confirmed) {
@@ -389,7 +389,7 @@ export default function BookingsPage() {
         if (!response.ok) {
           throw new Error(
             data?.detail ||
-              "Unable to update this booking."
+              "Unable to update this enquiry."
           );
         }
 
@@ -403,7 +403,7 @@ export default function BookingsPage() {
 
         setSuccess(
           data.message ||
-            "Booking updated successfully."
+            "Enquiry updated successfully."
         );
 
         setBookingActionMessages(
@@ -413,7 +413,7 @@ export default function BookingsPage() {
               type: "success",
               message:
                 data.message ||
-                "Booking updated successfully.",
+                "Enquiry updated successfully.",
             },
           })
         );
@@ -430,7 +430,7 @@ export default function BookingsPage() {
               type: "error",
               message:
                 err.message ||
-                "We couldn't update this booking.",
+                "We couldn't update this enquiry.",
             },
           })
         );
@@ -672,7 +672,7 @@ export default function BookingsPage() {
           <Loader2 className="mx-auto h-10 w-10 animate-spin text-[#0F766E]" />
 
           <p className="mt-4 text-sm font-semibold text-slate-500">
-            Loading your bookings...
+            Loading your enquiries...
           </p>
 
         </div>
@@ -717,7 +717,7 @@ export default function BookingsPage() {
 
                 {isProvider
                   ? "Marketplace enquiries"
-                  : "My bookings"}
+                  : "My care enquiries"}
 
               </p>
 
@@ -725,7 +725,7 @@ export default function BookingsPage() {
 
                 {isProvider
                   ? "Care enquiries"
-                  : "Your care requests and bookings."}
+                  : "Your care enquiries"}
 
               </h1>
 
@@ -733,7 +733,7 @@ export default function BookingsPage() {
 
                 {isProvider
                   ? "Review requests from families and record agreed care arrangements."
-                  : "Track your care requests from enquiry through to confirmed, active and completed care."}
+                  : "Track provider responses and agreed care arrangements. CareSphere connects you with providers; it does not deliver care."}
 
               </p>
 
@@ -796,7 +796,7 @@ export default function BookingsPage() {
           />
 
           <SummaryCard
-            title="Accepted"
+            title="Accepted for discussion"
             value={
               acceptedCount
             }
@@ -811,7 +811,7 @@ export default function BookingsPage() {
             value={
               activeCount
             }
-            text={isProvider ? "Care arrangement agreed" : "Confirmed or in progress"}
+            text={isProvider ? "Care arrangement agreed" : "Care arranged"}
             tone="teal"
             active={statusFilter === "active"}
             onClick={isProvider ? () => setStatusFilter(statusFilter === "active" ? "all" : "active") : undefined}
@@ -822,7 +822,7 @@ export default function BookingsPage() {
             value={
               completedCount
             }
-            text={isProvider ? "Previously completed arrangements" : "Finished care bookings"}
+            text={isProvider ? "Previously completed arrangements" : "Closed enquiries"}
             tone="slate"
             active={statusFilter === "completed"}
             onClick={isProvider ? () => setStatusFilter(statusFilter === "completed" ? "all" : "completed") : undefined}
@@ -843,7 +843,7 @@ export default function BookingsPage() {
 
                 {isProvider
                   ? "All care enquiries"
-                  : "Booking history"}
+                  : "Enquiry history"}
 
               </p>
 
@@ -881,7 +881,7 @@ export default function BookingsPage() {
                 placeholder={
                   isProvider
                     ? "Search care enquiries..."
-                    : "Search bookings..."
+                    : "Search care enquiries..."
                 }
                 className="cs-input w-full py-3.5 pl-12 pr-4 outline-none"
               />
@@ -891,11 +891,11 @@ export default function BookingsPage() {
           </div>
 
           {isProvider && (
-            <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-100 pt-4" aria-label="Filter bookings by status">
+            <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-100 pt-4" aria-label="Filter enquiries by status">
               {[
                 ["all", "All"],
                 ["pending", "New"],
-                ["accepted", "Accepted"],
+                ["accepted", "Accepted for discussion"],
                 ["active", "Care arranged"],
                 ["completed", isProvider ? "Closed" : "Completed"],
               ].map(([value, label]) => (
@@ -936,7 +936,7 @@ export default function BookingsPage() {
 
               {isProvider
                 ? "No care enquiries found"
-                : "No bookings found"}
+                : "No care enquiries found"}
 
             </h2>
 
@@ -1019,8 +1019,7 @@ export default function BookingsPage() {
                             )}`}
                           >
 
-                            {booking.status_display ||
-                              booking.status ||
+                            {({pending:"Awaiting response",accepted:"Accepted for discussion",confirmed:"Care arranged",in_progress:"Care arranged",completed:"Closed",cancelled:"Withdrawn",declined:"Declined"}[booking.status]) || booking.status_display || booking.status ||
                               "Pending"}
 
                           </span>
@@ -1238,7 +1237,7 @@ export default function BookingsPage() {
                               <Check className="h-4 w-4" />
                             )}
 
-                            Accept request
+                            Accept enquiry
 
                           </button>
 
@@ -1281,7 +1280,7 @@ export default function BookingsPage() {
 
                           <div className="max-w-2xl">
                             <p className="text-sm font-semibold text-blue-700">
-                              Request accepted. Confirm when the care arrangement is final.
+                              Enquiry accepted for discussion. Agree care details directly with the family before recording the outcome.
                             </p>
 
                             {bookingActionMessages[
@@ -1326,7 +1325,7 @@ export default function BookingsPage() {
                               <CheckCircle2 className="h-4 w-4" />
                             )}
 
-                            Confirm care arrangement
+                            Mark care as arranged
 
                           </button>
 
@@ -1351,8 +1350,8 @@ export default function BookingsPage() {
 
                           {booking.status ===
                           "confirmed"
-                            ? "Care has been confirmed. You can still cancel before care starts."
-                            : "You can cancel this request before care begins."}
+                            ? "Care has been arranged. Contact the provider directly about any changes."
+                            : "You can withdraw this enquiry if you no longer wish to proceed."}
 
                         </p>
 
@@ -1378,7 +1377,7 @@ export default function BookingsPage() {
                             <Ban className="h-4 w-4" />
                           )}
 
-                          Cancel booking
+                          Withdraw enquiry
 
                         </button>
 
@@ -1395,7 +1394,7 @@ export default function BookingsPage() {
                           icon={
                             CheckCircle2
                           }
-                          title="Care confirmed"
+                          title="Care arranged"
                           text="The provider has confirmed this care arrangement."
                           className="text-emerald-700"
                         />
@@ -1412,7 +1411,7 @@ export default function BookingsPage() {
                             Play
                           }
                           title="Care in progress"
-                          text="The provider has started this care booking."
+                          text="The provider previously recorded care as in progress."
                           className="text-purple-700"
                         />
                       )}
@@ -1426,8 +1425,8 @@ export default function BookingsPage() {
                         icon={
                           CheckCircle2
                         }
-                        title="Care completed"
-                        text="This care booking has been completed."
+                        title="Enquiry closed"
+                        text="This enquiry has been closed."
                         className="text-[#0F766E]"
                       />
                     )}
@@ -1441,8 +1440,8 @@ export default function BookingsPage() {
                         icon={
                           Ban
                         }
-                        title="Booking cancelled"
-                        text="This booking is no longer active."
+                        title="Enquiry withdrawn"
+                        text="This enquiry is no longer active."
                         className="text-red-700"
                       />
                     )}
@@ -1456,7 +1455,7 @@ export default function BookingsPage() {
                         icon={
                           X
                         }
-                        title="Request declined"
+                        title="Enquiry declined"
                         text="The provider declined this care request."
                         className="text-red-700"
                       />
