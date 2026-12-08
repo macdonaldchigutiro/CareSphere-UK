@@ -716,7 +716,7 @@ export default function BookingsPage() {
               <p className={isProvider ? "text-sm font-bold text-[#087C76]" : "text-sm font-bold uppercase tracking-[0.16em] text-[#6EE7D8]"}>
 
                 {isProvider
-                  ? "Care enquiries"
+                  ? "Marketplace enquiries"
                   : "My bookings"}
 
               </p>
@@ -811,18 +811,18 @@ export default function BookingsPage() {
             value={
               activeCount
             }
-            text="Confirmed or in progress"
+            text={isProvider ? "Care arrangement agreed" : "Confirmed or in progress"}
             tone="teal"
             active={statusFilter === "active"}
             onClick={isProvider ? () => setStatusFilter(statusFilter === "active" ? "all" : "active") : undefined}
           />
 
           <SummaryCard
-            title="Completed"
+            title={isProvider ? "Closed enquiries" : "Completed"}
             value={
               completedCount
             }
-            text="Finished care bookings"
+            text={isProvider ? "Previously completed arrangements" : "Finished care bookings"}
             tone="slate"
             active={statusFilter === "completed"}
             onClick={isProvider ? () => setStatusFilter(statusFilter === "completed" ? "all" : "completed") : undefined}
@@ -897,7 +897,7 @@ export default function BookingsPage() {
                 ["pending", "New"],
                 ["accepted", "Accepted"],
                 ["active", "Care arranged"],
-                ["completed", "Completed"],
+                ["completed", isProvider ? "Closed" : "Completed"],
               ].map(([value, label]) => (
                 <button
                   key={value}
@@ -1334,103 +1334,13 @@ export default function BookingsPage() {
                       )}
 
 
-                    {/* PROVIDER: CONFIRMED */}
-
-                    {isProvider &&
-                      booking.status ===
-                        "confirmed" && (
-                        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
-
-                          <div>
-
-                            <p className="font-bold text-emerald-700">
-                              Care confirmed
-                            </p>
-
-                            <p className="mt-1 text-sm text-slate-500">
-                              Start the booking when care actually begins.
-                            </p>
-
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() =>
-                              performBookingAction(
-                                booking.id,
-                                "start"
-                              )
-                            }
-                            disabled={
-                              actionLoadingId !==
-                              null
-                            }
-                            className="inline-flex items-center gap-2 rounded-xl bg-purple-600 px-5 py-3 text-sm font-bold text-white disabled:opacity-60"
-                          >
-
-                            {actionLoadingId ===
-                            `${booking.id}-start` ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : (
-                              <Play className="h-4 w-4" />
-                            )}
-
-                            Start care
-
-                          </button>
-
-                        </div>
-                      )}
-
-
-                    {/* PROVIDER: IN PROGRESS */}
-
-                    {isProvider &&
-                      booking.status ===
-                        "in_progress" && (
-                        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
-
-                          <div>
-
-                            <p className="font-bold text-purple-700">
-                              Care is in progress
-                            </p>
-
-                            <p className="mt-1 text-sm text-slate-500">
-                              Complete the booking when the agreed care has finished.
-                            </p>
-
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() =>
-                              performBookingAction(
-                                booking.id,
-                                "complete"
-                              )
-                            }
-                            disabled={
-                              actionLoadingId !==
-                              null
-                            }
-                            className="inline-flex items-center gap-2 rounded-xl bg-[#0F766E] px-5 py-3 text-sm font-bold text-white disabled:opacity-60"
-                          >
-
-                            {actionLoadingId ===
-                            `${booking.id}-complete` ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : (
-                              <CheckCircle2 className="h-4 w-4" />
-                            )}
-
-                            Complete care
-
-                          </button>
-
-                        </div>
-                      )}
-
+                    {/* PROVIDER: ARRANGEMENT AGREED */}
+                    {isProvider && ["confirmed", "in_progress"].includes(booking.status) && (
+                      <div className="mt-6 border-t border-slate-100 pt-5">
+                        <p className="font-bold text-emerald-700">Care arrangement agreed</p>
+                        <p className="mt-1 text-sm text-slate-500">Coordinate care delivery directly with the family. CareSphere does not manage visits or staff.</p>
+                      </div>
+                    )}
 
                     {/* FAMILY CANCEL */}
 
