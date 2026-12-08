@@ -85,7 +85,7 @@ export default function FindCarePage() {
   }, [familyMode]);
 
   useEffect(() => {
-    setShortlist([]); setShortlistReady(false); setShowShortlist(false);
+    setShortlist([]); setShortlistReady(false); setShowShortlist(false); setEditingShortlistId(null);
     if (!circleId) return;
     let cancelled = false;
     (async () => {
@@ -101,6 +101,28 @@ export default function FindCarePage() {
     })();
     return () => { cancelled = true; };
   }, [circleId]);
+
+  const [editingShortlistId, setEditingShortlistId] = useState(null);
+  const [shortlistNote, setShortlistNote] = useState("");
+  const changeShortlistEntry = async (item, remove = false) => {
+    if (!activeCircle?.can_write || familyBusy || !shortlistReady) return;
+    if (remove && !window.confirm("Remove this provider from the shared family shortlist?")) return;
+    setFamilyBusy(true); setFamilyError("");
+    try {
+      const response = await authFetch(`${API_URL}/api/family/shortlist/${item.id}/`, {
+        method: remove ? "DELETE" : "PATCH",
+        ...(!remove ? {headers: {"Content-Type": "application/json"}, body: JSON.stringify({notes: shortlistNote})} : {})
+      });
+      if (!response?.ok) throw new Error("Unable to update the shortlist. Please try again.");
+      if (remove) setShortlist(items => items.filter(entry => entry.id !== item.id));
+      else {
+        const updated = await response.json();
+        setShortlist(items => items.map(entry => entry.id === item.id ? updated : entry));
+      }
+      setEditingShortlistId(null);
+    } catch (err) { setFamilyError(err.message); }
+    finally { setFamilyBusy(false); }
+  };
 
   const addFamilyProvider = async (provider) => {
     if (!activeCircle?.can_write || !shortlistReady || familyBusy) return;
@@ -818,7 +840,30 @@ export default function FindCarePage() {
               </label>
               {activeCircle && <div className="mt-3"><p>{activeCircle.can_write ? "You can add providers to this shared shortlist." : "You have read-only access to this shortlist."}</p>
                 <button disabled={!shortlistReady} onClick={() => setShowShortlist(v => !v)} className="mt-3 rounded-xl bg-white px-4 py-2 font-bold text-teal-900 disabled:opacity-50">{showShortlist ? "Hide" : "View"} shared shortlist ({shortlistReady ? shortlist.length : "…"})</button>
-                {showShortlist && <div className="mt-3 space-y-2">{shortlist.length === 0 ? <p>No providers shortlisted yet.</p> : shortlist.map(item => <div key={item.id} className="rounded-xl bg-white/10 p-3"><p className="font-semibold">{item.provider_details.name}</p><p>{item.provider_details.postcode} · {item.provider_details.cqc_rating || "Rating unavailable"}</p></div>)}</div>}
+                 {showShortlist && <div className="mt-4 space-y-3">{shortlist.length === 0 ? <p>No providers shortlisted yet.</p> : shortlist.map(item => {
+                   const p = item.provider_details;
+                   const rating = String(p.cqc_rating || "").toLowerCase();
+                   const ratingStyle = rating === "outstanding" ? "bg-teal-100 text-teal-900" : rating === "good" ? "bg-green-100 text-green-900" : rating === "requires improvement" ? "bg-amber-100 text-amber-900" : rating === "inadequate" ? "bg-red-100 text-red-900" : "bg-slate-100 text-slate-700";
+                   const safeUrl = value => { try { const url = new URL(value); return ["https:", "http:"].includes(url.protocol) ? url.href : null; } catch { return null; } };
+                   return <div key={item.id} className="rounded-xl bg-white p-4 text-slate-800">
+                     <div className="flex flex-wrap items-start justify-between gap-2"><p className="font-bold">{p.name}</p><span className={`rounded-full px-3 py-1 text-xs font-semibold ${ratingStyle}`}>{p.cqc_rating || "Rating unavailable"}</span></div>
+                     <p className="mt-1 text-sm text-slate-600">{p.postcode}</p>
+                     <p className="mt-2 text-sm">{p.hourly_rate_min != null && Number(p.hourly_rate_min) > 0 ? `From £${p.hourly_rate_min}/hour` : "Pricing not available"}</p>
+                     <div className="mt-3 flex flex-wrap gap-4 text-sm font-semibold text-teal-800">
+                       {safeUrl(p.cqc_url) && <a href={safeUrl(p.cqc_url)} target="_blank" rel="noopener noreferrer" className="underline">CQC profile</a>}
+                       {safeUrl(p.website) && <a href={safeUrl(p.website)} target="_blank" rel="noopener noreferrer" className="underline">Provider website</a>}
+                       {p.phone && <span>{p.phone}</span>}
+                     </div>
+                     <div className="mt-3 border-t border-slate-200 pt-3">
+                       <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Family notes</p>
+                       {editingShortlistId === item.id && activeCircle.can_write ? <div className="mt-2">
+                         <textarea aria-label="Family notes" value={shortlistNote} onChange={e => setShortlistNote(e.target.value)} disabled={familyBusy} rows={3} className="w-full rounded-lg border border-slate-300 p-2 text-sm" />
+                         <div className="mt-2 flex gap-3"><button disabled={familyBusy} onClick={() => changeShortlistEntry(item)} className="rounded-lg bg-teal-700 px-3 py-2 text-sm font-bold text-white">Save notes</button><button disabled={familyBusy} onClick={() => setEditingShortlistId(null)} className="text-sm font-semibold">Cancel</button></div>
+                       </div> : <p className="mt-1 whitespace-pre-wrap break-words text-sm">{item.notes || "No family notes yet."}</p>}
+                     </div>
+                     {activeCircle.can_write && <div className="mt-3 flex flex-wrap gap-4 text-sm font-semibold"><button disabled={familyBusy} onClick={() => {setEditingShortlistId(item.id); setShortlistNote(item.notes || "");}} className="text-teal-800 underline">Edit notes</button><button disabled={familyBusy} onClick={() => changeShortlistEntry(item, true)} className="text-red-700 underline">Remove provider</button></div>}
+                   </div>;
+                 })}</div>}
               </div>}
             </>}
             {familyError && <p role="alert" className="mt-3 rounded-lg bg-white p-2 text-red-800">{familyError}</p>}
