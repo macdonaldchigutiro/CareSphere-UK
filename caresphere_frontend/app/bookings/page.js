@@ -691,14 +691,7 @@ export default function BookingsPage() {
 
       {/* HEADER */}
 
-      {!isProvider && (<header className="border-b border-slate-200 bg-white">
-  <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 lg:px-8">
-    <Link href={dashboardPath} aria-label="CareSphere dashboard" style={{ minWidth: 0 }}>
-      <img src="/images/caresphere-approved-logo.png" alt="CareSphere UK â€” Care with confidence" style={{ width: 240, maxWidth: "100%", height: "auto", display: "block" }} />
-    </Link>
-    <Link href={dashboardPath} className="shrink-0 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Dashboard</Link>
-  </div>
-</header>)}
+      
 
 
       {/* CONTENT */}
@@ -721,7 +714,7 @@ export default function BookingsPage() {
 
               </p>
 
-              <h1 className={isProvider ? "mt-1 text-3xl font-extrabold tracking-[-0.025em] text-[#0A2035]" : "mt-3 text-4xl font-black tracking-tight md:text-5xl"}>
+              <h1 className={isProvider ? "mt-1 text-3xl font-semibold tracking-[-0.025em] text-[#0A2035]" : "mt-3 text-4xl font-semibold tracking-tight md:text-5xl"}>
 
                 {isProvider
                   ? "Care enquiries"
@@ -782,9 +775,7 @@ export default function BookingsPage() {
 
           <SummaryCard
             title={
-              isProvider
-                ? "New enquiries"
-                : "Pending"
+              "New enquiries"
             }
             value={
               pendingCount
@@ -807,7 +798,7 @@ export default function BookingsPage() {
           />
 
           <SummaryCard
-            title={isProvider ? "Care arranged" : "Active care"}
+            title={"Care arranged"}
             value={
               activeCount
             }
@@ -818,11 +809,11 @@ export default function BookingsPage() {
           />
 
           <SummaryCard
-            title={isProvider ? "Closed enquiries" : "Completed"}
+            title={"Closed enquiries"}
             value={
               completedCount
             }
-            text={isProvider ? "Previously completed arrangements" : "Closed enquiries"}
+            text={"No longer active"}
             tone="slate"
             active={statusFilter === "completed"}
             onClick={isProvider ? () => setStatusFilter(statusFilter === "completed" ? "all" : "completed") : undefined}
@@ -847,16 +838,16 @@ export default function BookingsPage() {
 
               </p>
 
-              <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#0A2035]">
+              <h2 className="mt-1 text-2xl font-semibold tracking-tight text-[#0A2035]">
 
                 {bookings.length ===
                 1
                   ? isProvider
                     ? "1 care enquiry"
-                    : "1 care request"
+                    : "1 care enquiry"
                   : isProvider
                   ? `${bookings.length} care enquiries`
-                  : `${bookings.length} care requests`}
+                  : `${bookings.length} care enquiries`}
 
               </h2>
 
@@ -932,7 +923,7 @@ export default function BookingsPage() {
 
             </div>
 
-            <h2 className="mt-6 text-2xl font-black">
+            <h2 className="mt-6 text-2xl font-semibold">
 
               {isProvider
                 ? "No care enquiries found"
@@ -944,7 +935,7 @@ export default function BookingsPage() {
 
               {isProvider
                 ? "New requests sent to your care provider profile will appear here."
-                : "When you send a care request to a provider, it will appear here so you can track its progress."}
+                : "When you send a care enquiry to a provider, it will appear here so you can track its progress."}
 
             </p>
 
@@ -1004,7 +995,7 @@ export default function BookingsPage() {
 
                         <div className="flex flex-wrap items-center gap-3">
 
-                          <h3 className="text-xl font-black">
+                          <h3 className="text-xl font-semibold">
 
                             {isProvider
                               ? careRecipientName
@@ -1120,7 +1111,7 @@ export default function BookingsPage() {
                         icon={
                           CalendarDays
                         }
-                        title="Start date"
+                        title="Preferred start date"
                         value={
                           formatDate(
                             booking.start_time
@@ -1132,7 +1123,7 @@ export default function BookingsPage() {
                         icon={
                           Clock3
                         }
-                        title="Time"
+                        title="Preferred care hours"
                         value={
                           booking.start_time
                             ? `${formatTime(
@@ -1341,6 +1332,13 @@ export default function BookingsPage() {
                       </div>
                     )}
 
+                    {!isProvider && booking.status === "accepted" && (
+                      <div className="mt-6 rounded-2xl border border-teal-100 bg-teal-50/40 p-5">
+                        <h4 className="font-semibold text-teal-900">Your provider is ready to discuss your care needs</h4>
+                        <p className="mt-2 text-sm leading-6 text-slate-600">Contact the provider directly to discuss availability, costs and your preferred start date. Acceptance does not mean care has been arranged.</p>
+                        {booking.provider && <Link href={`/providers/${booking.provider}`} className="mt-3 inline-flex rounded-xl bg-[#0F766E] px-4 py-2 text-sm font-semibold text-white">View provider contact details</Link>}
+                      </div>
+                    )}
                     {/* FAMILY CANCEL */}
 
                     {canFamilyCancel && (
@@ -1410,8 +1408,8 @@ export default function BookingsPage() {
                           icon={
                             Play
                           }
-                          title="Care in progress"
-                          text="The provider previously recorded care as in progress."
+                          title="Care arranged"
+                          text="Contact the provider directly about care delivery."
                           className="text-purple-700"
                         />
                       )}
@@ -1456,7 +1454,7 @@ export default function BookingsPage() {
                           X
                         }
                         title="Enquiry declined"
-                        text="The provider declined this care request."
+                        text="The provider declined this care enquiry."
                         className="text-red-700"
                       />
                     )}
@@ -1468,7 +1466,7 @@ export default function BookingsPage() {
 
                       <p className="text-xs text-slate-400">
 
-                        Request sent{" "}
+                        Enquiry sent{" "}
 
                         {formatDate(
                           booking.created_at
@@ -1532,7 +1530,7 @@ function SummaryCard({
             {title}
           </p>
 
-          <p className="mt-2 text-3xl font-black text-[#0A2035]">
+          <p className="mt-2 text-3xl font-semibold text-[#0A2035]">
             {value}
           </p>
 
