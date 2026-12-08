@@ -840,7 +840,8 @@ export default function FindCarePage() {
               </label>
               {activeCircle && <div className="mt-3"><p>{activeCircle.can_write ? "You can add providers to this shared shortlist." : "You have read-only access to this shortlist."}</p>
                 <button disabled={!shortlistReady} onClick={() => setShowShortlist(v => !v)} className="mt-3 rounded-xl bg-white px-4 py-2 font-bold text-teal-900 disabled:opacity-50">{showShortlist ? "Hide" : "View"} shared shortlist ({shortlistReady ? shortlist.length : "…"})</button>
-                 {showShortlist && <div className="mt-4 space-y-3">{shortlist.length === 0 ? <p>No providers shortlisted yet.</p> : shortlist.map(item => {
+                 <Link href={"/family-shortlist?care_circle="+encodeURIComponent(circleId)} className="mt-3 ml-3 inline-block rounded-xl border border-teal-200 px-4 py-2 font-bold text-white">Compare providers</Link>
+                  {showShortlist && <div className="mt-4 space-y-3">{shortlist.length === 0 ? <p>No providers shortlisted yet.</p> : shortlist.map(item => {
                    const p = item.provider_details;
                    const rating = String(p.cqc_rating || "").toLowerCase();
                    const ratingStyle = rating === "outstanding" ? "bg-teal-100 text-teal-900" : rating === "good" ? "bg-green-100 text-green-900" : rating === "requires improvement" ? "bg-amber-100 text-amber-900" : rating === "inadequate" ? "bg-red-100 text-red-900" : "bg-slate-100 text-slate-700";
