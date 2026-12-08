@@ -9,6 +9,14 @@ class ServiceUserProfileSerializer(serializers.ModelSerializer):
     )
 
     manager_name = serializers.SerializerMethodField()
+    can_edit = serializers.SerializerMethodField()
+
+    def get_can_edit(self, obj):
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return False
+        user = request.user
+        return user.is_staff or user.is_superuser or obj.managed_by_id == user.pk
 
     linked_user_email = serializers.EmailField(
         source="linked_user.email",
@@ -22,6 +30,7 @@ class ServiceUserProfileSerializer(serializers.ModelSerializer):
             "id",
             "managed_by",
             "manager_name",
+            "can_edit",
             "linked_user",
             "linked_user_email",
             "first_name",
