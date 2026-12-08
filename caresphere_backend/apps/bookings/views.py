@@ -99,9 +99,9 @@ class BookingViewSet(viewsets.ModelViewSet):
 
         create_notification(
             recipient=provider_user,
-            title="New care request",
+            title="New care enquiry",
             message=(
-                f"You have received a new care request "
+                f"You have received a new care enquiry "
                 f"for {self._care_recipient_name(booking)}."
             ),
             notification_type=(Notification.NotificationType.INFO),
@@ -413,7 +413,7 @@ class BookingViewSet(viewsets.ModelViewSet):
             return Response(
                 {
                     "detail": (
-                        "You do not have permission " "to accept this care request."
+                        "You do not have permission " "to accept this care enquiry."
                     )
                 },
                 status=status.HTTP_403_FORBIDDEN,
@@ -421,7 +421,7 @@ class BookingViewSet(viewsets.ModelViewSet):
 
         if booking.status != Booking.Status.PENDING:
             return Response(
-                {"detail": ("Only pending care requests " "can be accepted.")},
+                {"detail": ("Only pending care enquirys " "can be accepted.")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -436,11 +436,11 @@ class BookingViewSet(viewsets.ModelViewSet):
 
         create_notification(
             recipient=booking.user,
-            title="Care request accepted",
+            title="Enquiry accepted for discussion",
             message=(
                 f"{self._provider_name(booking)} "
-                f"has accepted the care request for "
-                f"{self._care_recipient_name(booking)}."
+                f"has accepted the care enquiry for "
+                f"{self._care_recipient_name(booking)} for discussion. Contact the provider directly to agree care details."
             ),
             notification_type=(Notification.NotificationType.SUCCESS),
             link=self._booking_link(),
@@ -450,7 +450,7 @@ class BookingViewSet(viewsets.ModelViewSet):
 
         return Response(
             {
-                "message": ("Care request accepted successfully."),
+                "message": ("Care enquiry accepted successfully."),
                 "booking": serializer.data,
             },
             status=status.HTTP_200_OK,
@@ -479,7 +479,7 @@ class BookingViewSet(viewsets.ModelViewSet):
             return Response(
                 {
                     "detail": (
-                        "You do not have permission " "to decline this care request."
+                        "You do not have permission " "to decline this care enquiry."
                     )
                 },
                 status=status.HTTP_403_FORBIDDEN,
@@ -487,7 +487,7 @@ class BookingViewSet(viewsets.ModelViewSet):
 
         if booking.status != Booking.Status.PENDING:
             return Response(
-                {"detail": ("Only pending care requests " "can be declined.")},
+                {"detail": ("Only pending care enquirys " "can be declined.")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -502,10 +502,10 @@ class BookingViewSet(viewsets.ModelViewSet):
 
         create_notification(
             recipient=booking.user,
-            title="Care request declined",
+            title="Care enquiry declined",
             message=(
                 f"{self._provider_name(booking)} "
-                f"has declined the care request for "
+                f"has declined the care enquiry for "
                 f"{self._care_recipient_name(booking)}."
             ),
             notification_type=(Notification.NotificationType.WARNING),
@@ -516,7 +516,7 @@ class BookingViewSet(viewsets.ModelViewSet):
 
         return Response(
             {
-                "message": ("Care request declined."),
+                "message": ("Care enquiry declined."),
                 "booking": serializer.data,
             },
             status=status.HTTP_200_OK,
@@ -608,7 +608,7 @@ class BookingViewSet(viewsets.ModelViewSet):
                     "detail": (
                         "This booking does not have a complete "
                         "start and end date/time. Please create "
-                        "a new care request with both times."
+                        "a new care enquiry with both times."
                     )
                 },
                 status=status.HTTP_400_BAD_REQUEST,
@@ -863,7 +863,7 @@ class BookingViewSet(viewsets.ModelViewSet):
 
         if booking.status != Booking.Status.ACCEPTED:
             return Response(
-                {"detail": ("Only accepted care requests " "can be confirmed.")},
+                {"detail": ("Only accepted care enquirys " "can be confirmed.")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
