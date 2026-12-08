@@ -21,7 +21,6 @@ import {
   Search,
   ShieldCheck,
   Star,
-  Stethoscope,
   UserSearch,
   Users,
   X,
@@ -52,14 +51,9 @@ const NAVIGATION = [
         icon: Building2,
       },
       {
-        label: "Bookings",
+        label: "Care enquiries",
         href: "/admin-dashboard/bookings",
         icon: CalendarDays,
-      },
-      {
-        label: "Staff & Capacity",
-        href: "/admin-dashboard/staff-capacity",
-        icon: Stethoscope,
       },
       {
         label: "Service Users",
