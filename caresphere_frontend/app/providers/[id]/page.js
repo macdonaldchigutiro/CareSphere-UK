@@ -7,6 +7,7 @@ import {
 } from "react";
 
 import Link from "next/link";
+import BrandLogo from "../../../components/BrandLogo";
 
 import {
   useParams,
@@ -818,7 +819,7 @@ export default function ProviderDetailsPage() {
         );
 
         setMessage(
-          "Care request sent successfully."
+          "Care enquiry sent successfully. Awaiting provider response."
         );
 
         router.push(
@@ -962,7 +963,7 @@ export default function ProviderDetailsPage() {
 
         <div className="text-center">
 
-          <h1 className="text-2xl font-black">
+          <h1 className="text-2xl font-semibold">
             Provider not found
           </h1>
 
@@ -999,36 +1000,7 @@ export default function ProviderDetailsPage() {
 
         <div className="mx-auto flex max-w-[1400px] items-center justify-between px-5 py-4 lg:px-8">
 
-          <Link
-            href="/"
-            className="flex items-center gap-3"
-          >
-
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0F766E] text-white">
-
-              <HeartHandshake className="h-6 w-6" />
-
-            </div>
-
-            <div>
-
-              <div className="text-xl font-extrabold tracking-tight">
-
-                CareSphere
-
-                <span className="text-[#0F766E]">
-                  {" "}UK
-                </span>
-
-              </div>
-
-              <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-                Care with confidence
-              </div>
-
-            </div>
-
-          </Link>
+          <BrandLogo width={220} />
 
           <Link
             href="/find-care"
@@ -1070,13 +1042,13 @@ export default function ProviderDetailsPage() {
 
         {/* HERO */}
 
-        <section className="overflow-hidden rounded-[32px] bg-[#032F2B] p-7 text-white shadow-xl md:p-10">
+        <section className="overflow-hidden rounded-[32px] bg-[#032F2B] bg-[radial-gradient(ellipse_at_top_right,rgba(45,212,191,0.18),transparent_65%)] p-6 text-white shadow-lg md:p-8">
 
           <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-start">
 
             <div className="flex flex-col gap-5 sm:flex-row">
 
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-[24px] bg-gradient-to-br from-[#0F766E] to-[#2563EB]">
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-[24px] bg-gradient-to-br from-[#0F766E] to-[#064E3B]">
 
                 <Building2 className="h-9 w-9" />
 
@@ -1091,7 +1063,7 @@ export default function ProviderDetailsPage() {
 
                       <BadgeCheck className="h-3.5 w-3.5" />
 
-                      Verified provider
+                      CareSphere verified
 
                     </span>
                   )}
@@ -1108,7 +1080,7 @@ export default function ProviderDetailsPage() {
 
                 </div>
 
-                <h1 className="mt-4 text-4xl font-black tracking-tight md:text-5xl">
+                <h1 className="mt-4 text-3xl font-semibold tracking-tight md:text-4xl">
                   {provider.company_name}
                 </h1>
 
@@ -1201,13 +1173,13 @@ export default function ProviderDetailsPage() {
 
             {/* OVERVIEW */}
 
-            <section className="rounded-[28px] border border-slate-200 bg-white p-7 shadow-sm">
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
 
               <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#0F766E]">
                 Provider overview
               </p>
 
-              <h2 className="mt-2 text-2xl font-black">
+              <h2 className="mt-2 text-2xl font-semibold">
                 About this provider
               </h2>
 
@@ -1234,43 +1206,36 @@ export default function ProviderDetailsPage() {
                   icon={
                     Users
                   }
-                  title="Staff"
-                  value={`${provider.staff_count || 0}`}
+                  title="Recorded staff"
+                  value={provider.recorded_staff_count == null ? "Not confirmed" : String(provider.recorded_staff_count)}
                 />
 
                 <InfoCard
                   icon={
                     ShieldCheck
                   }
-                  title="Availability"
-                  value={
-                    provider.availability_status ===
-                    "available"
-                      ? "Accepting clients"
-                      : provider.availability_status ===
-                        "limited"
-                      ? "Limited availability"
-                      : provider.availability_status ===
-                        "full"
-                      ? "Currently full"
-                      : "Not accepting clients"
-                  }
+                  title="Client acceptance"
+                  value={provider.is_accepting_clients === true ? "Accepting enquiries" : provider.is_accepting_clients === false ? "Not accepting enquiries" : "Not confirmed"}
                 />
 
               </div>
+              <p className="mt-4 text-sm leading-6 text-slate-600">
+                {provider.emergency_care_available ? "Provider reports short-notice care capability. " : "Short-notice care capability not confirmed. "}
+                Availability for specific dates must be confirmed by the provider.
+              </p>
 
             </section>
 
 
             {/* CARE SERVICES */}
 
-            <section className="rounded-[28px] border border-slate-200 bg-white p-7 shadow-sm">
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
 
               <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#0F766E]">
                 Care services
               </p>
 
-              <h2 className="mt-2 text-2xl font-black">
+              <h2 className="mt-2 text-2xl font-semibold">
                 Types of care offered
               </h2>
 
@@ -1320,7 +1285,7 @@ export default function ProviderDetailsPage() {
                   0 && (
                   <div className="mt-7">
 
-                    <h3 className="font-black">
+                    <h3 className="font-semibold">
                       Specialisations
                     </h3>
 
@@ -1358,13 +1323,13 @@ export default function ProviderDetailsPage() {
 
             {/* PRICING */}
 
-            <section className="rounded-[28px] border border-slate-200 bg-white p-7 shadow-sm">
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
 
               <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#0F766E]">
                 Pricing
               </p>
 
-              <h2 className="mt-2 text-2xl font-black">
+              <h2 className="mt-2 text-2xl font-semibold">
                 Care costs
               </h2>
 
@@ -1378,20 +1343,20 @@ export default function ProviderDetailsPage() {
                     Hourly care
                   </p>
 
-                  <p className="mt-2 text-xl font-black">
+                  <p className="mt-2 text-xl font-semibold">
 
                     {minRate &&
                     maxRate
-                      ? `${minRate} – ${maxRate}`
+                      ? `${minRate} – ${maxRate} per hour`
                       : minRate
-                      ? `From ${minRate}`
-                      : "Contact provider"}
+                      ? `From ${minRate} per hour`
+                      : maxRate ? `Up to ${maxRate} per hour` : "Contact provider"}
 
                   </p>
 
                 </div>
 
-                <div className="rounded-2xl bg-slate-50 p-5">
+                {provider.care_types?.includes("live_in") && <div className="rounded-2xl bg-slate-50 p-5">
 
                   <CalendarDays className="h-5 w-5 text-[#0F766E]" />
 
@@ -1399,7 +1364,7 @@ export default function ProviderDetailsPage() {
                     Live-in care
                   </p>
 
-                  <p className="mt-2 text-xl font-black">
+                  <p className="mt-2 text-xl font-semibold">
 
                     {liveInMin &&
                     liveInMax
@@ -1410,22 +1375,23 @@ export default function ProviderDetailsPage() {
 
                   </p>
 
-                </div>
+                </div>}
 
               </div>
+              <p className="mt-4 text-sm text-slate-500">Indicative prices supplied by the provider; final costs require confirmation.</p>
 
             </section>
 
 
             {/* FUNDING */}
 
-            <section className="rounded-[28px] border border-slate-200 bg-white p-7 shadow-sm">
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
 
               <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#0F766E]">
                 Funding
               </p>
 
-              <h2 className="mt-2 text-2xl font-black">
+              <h2 className="mt-2 text-2xl font-semibold">
                 Payment options accepted
               </h2>
 
@@ -1462,9 +1428,9 @@ export default function ProviderDetailsPage() {
 
             {/* CONTACT */}
 
-            <section className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-sm">
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
 
-              <h2 className="text-xl font-black">
+              <h2 className="text-xl font-semibold">
                 Contact provider
               </h2>
 
@@ -1520,9 +1486,9 @@ export default function ProviderDetailsPage() {
 
             {/* QUALITY */}
 
-            <section className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-sm">
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
 
-              <h2 className="text-xl font-black">
+              <h2 className="text-xl font-semibold">
                 Quality & compliance
               </h2>
 
@@ -1540,8 +1506,7 @@ export default function ProviderDetailsPage() {
                 <QualityRow
                   label="CQC status"
                   value={
-                    provider.cqc_status ||
-                    "Not available"
+                    provider.cqc_verified && provider.cqc_location_id ? (provider.cqc_status || "Registration recorded") : "CQC registration not confirmed"
                   }
                 />
 
@@ -1564,22 +1529,23 @@ export default function ProviderDetailsPage() {
                 />
 
               </div>
+              <p className="mt-4 text-xs leading-5 text-slate-500">CareSphere verification is separate from CQC registration and does not establish regulatory compliance. Training and insurance information is provider-reported.</p>
 
             </section>
 
 
             {/* REQUEST CARE */}
 
-            <section className="rounded-[28px] bg-gradient-to-br from-[#0F766E] to-[#0A5B69] p-6 text-white shadow-xl">
+            <section className="rounded-2xl bg-gradient-to-br from-[#0F766E] to-[#0A5B69] p-6 text-white shadow-xl">
 
               <HeartHandshake className="h-7 w-7 text-[#6EE7D8]" />
 
-              <h2 className="mt-5 text-xl font-black">
+              <h2 className="mt-5 text-xl font-semibold">
                 Interested in this provider?
               </h2>
 
               <p className="mt-3 text-sm leading-6 text-teal-50/90">
-                Request care or start a booking with this provider.
+                Send your care requirements for review. An enquiry does not guarantee availability or a confirmed booking.
               </p>
 
               <button
@@ -1589,7 +1555,7 @@ export default function ProviderDetailsPage() {
                 }
                 className="mt-5 w-full rounded-xl bg-white px-5 py-3 font-bold text-[#0F766E]"
               >
-                Request care
+                Send care enquiry
               </button>
 
               <Link
@@ -1625,8 +1591,8 @@ export default function ProviderDetailsPage() {
                   Care request
                 </p>
 
-                <h2 className="mt-1 text-2xl font-black">
-                  Request care from{" "}
+                <h2 className="mt-1 text-2xl font-semibold">
+                  Send a care enquiry to{" "}
                   {provider.company_name}
                 </h2>
 
@@ -1997,12 +1963,12 @@ export default function ProviderDetailsPage() {
                   {bookingSaving ? (
                     <>
                       <Loader2 className="h-5 w-5 animate-spin" />
-                      Sending request...
+                      Sending enquiry...
                     </>
                   ) : (
                     <>
                       <HeartHandshake className="h-5 w-5" />
-                      Send care request
+                      Send care enquiry
                     </>
                   )}
 
@@ -2040,7 +2006,7 @@ function InfoCard({
         {title}
       </p>
 
-      <p className="mt-2 font-black capitalize text-slate-800">
+      <p className="mt-2 font-semibold capitalize text-slate-800">
         {value}
       </p>
 
