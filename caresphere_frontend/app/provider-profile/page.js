@@ -798,13 +798,13 @@ export default function ProviderProfilePage() {
             <h2 className="font-bold text-slate-900">Profile setup</h2>
             <span className="text-sm font-semibold text-teal-700">{completed} of {requiredSections.length} basic sections completed</span>
           </div>
-          <progress className="mt-3 h-2 w-full accent-teal-700" value={completed} max={requiredSections.length} aria-label="Saved basic profile progress" />
+          <div role="progressbar" aria-label="Saved basic profile progress" aria-valuenow={completed} aria-valuemin={0} aria-valuemax={requiredSections.length} className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-200"><div className="h-full rounded-full bg-teal-600 transition-all" style={{ width: `${100 * completed / requiredSections.length}%` }} /></div>
           <p className="mt-2 text-sm text-slate-500">Based on saved profile details. This is not verification or approval to publish.</p>
           <nav aria-label="Profile sections" className="mt-4 flex flex-wrap gap-2">
             {sections.map(([title, done]) => (
-              <a key={title} href={`#${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-700 hover:border-teal-500 hover:bg-teal-50">
+              <a key={title} href={`#${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm hover:border-teal-500 ${done === true ? "border-teal-200 bg-teal-50 text-teal-800" : "border-slate-200 text-slate-700"}`}>
                 {done === true && <CheckCircle2 size={15} className="text-teal-700" />}
-                {title}{done === false && <span className="text-xs text-slate-500">· To do</span>}
+                {title}{done === false && <span className="text-xs text-slate-500">· Incomplete</span>}
               </a>
             ))}
           </nav>
@@ -1368,8 +1368,8 @@ export default function ProviderProfilePage() {
             </div>
           </Section>
 
-          <div className="sticky bottom-4 z-20">
-            <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-lg backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+          {(hasChanges || saving) && <div className="sticky bottom-4 z-20">
+            <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-sm font-semibold text-slate-800">
                   {hasChanges
@@ -1417,7 +1417,7 @@ export default function ProviderProfilePage() {
                 </button>
               </div>
             </div>
-          </div>
+          </div>}
         </form>
       </div>
     </main>
