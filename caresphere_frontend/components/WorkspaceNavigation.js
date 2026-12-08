@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
   CalendarDays,
   ChevronLeft,
   HeartHandshake,
   Home,
+  LogOut,
   Search,
   Settings,
   Star,
@@ -19,6 +20,7 @@ import CareSphereLogo from "./CareSphereLogo";
 
 import {
   getDashboardPath,
+  clearAuthSession,
   getStoredUser,
 } from "../lib/auth";
 
@@ -68,6 +70,7 @@ function pathMatches(pathname, href) {
 
 export default function WorkspaceNavigation() {
   const pathname = usePathname();
+  const router = useRouter();
   const [user, setUser] = useState(null);
 
   useEffect(() => {
@@ -204,6 +207,10 @@ export default function WorkspaceNavigation() {
             </Link>
           );
         })}
+        <div className="ml-auto flex shrink-0 items-center gap-3 border-l border-slate-200 pl-3">
+          <span className="hidden text-sm font-bold text-slate-700 xl:inline">{user.first_name || user.username || "My account"}</span>
+          <button type="button" onClick={() => { clearAuthSession(); setUser(null); router.replace("/"); }} className="flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm font-bold text-slate-700" aria-label="Sign out"><LogOut className="h-4 w-4" /> Sign out</button>
+        </div>
       </div>
     </nav>
   );
