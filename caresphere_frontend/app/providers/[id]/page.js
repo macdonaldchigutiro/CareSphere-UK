@@ -1183,7 +1183,7 @@ export default function ProviderDetailsPage() {
                 About this provider
               </h2>
 
-              <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-6 grid gap-4 sm:grid-cols-2">
 
                 <InfoCard
                   icon={
@@ -1202,13 +1202,6 @@ export default function ProviderDetailsPage() {
                   }
                 />
 
-                <InfoCard
-                  icon={
-                    Users
-                  }
-                  title="Recorded staff"
-                  value={provider.recorded_staff_count == null ? "Not confirmed" : String(provider.recorded_staff_count)}
-                />
 
                 <InfoCard
                   icon={
@@ -1545,7 +1538,7 @@ export default function ProviderDetailsPage() {
               </h2>
 
               <p className="mt-3 text-sm leading-6 text-teal-50/90">
-                Send your care requirements for review. An enquiry does not guarantee availability or a confirmed booking.
+                Send your care requirements for review. An enquiry does not guarantee availability or an agreed care arrangement.
               </p>
 
               <button
@@ -1562,7 +1555,7 @@ export default function ProviderDetailsPage() {
                 href="/bookings"
                 className="mt-3 block text-center text-sm font-bold text-teal-100"
               >
-                View my bookings
+                View my enquiries
               </Link>
 
             </section>
@@ -1867,7 +1860,7 @@ export default function ProviderDetailsPage() {
 
               <p className="-mt-2 text-xs leading-5 text-slate-500">
                 Start and end date/time are required so the provider can check
-                staff availability before confirming the booking.
+                your preferred schedule before agreeing care directly with you.
               </p>
 
 
