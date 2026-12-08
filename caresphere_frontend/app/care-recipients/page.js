@@ -3,10 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import CareSphereLogo from "../../components/CareSphereLogo";
 
 import {
-  ArrowLeft,
   CalendarDays,
   CheckCircle2,
   Loader2,
@@ -429,30 +427,7 @@ export default function CareRecipientsPage() {
 
       {/* HEADER */}
 
-      <header className="border-b border-slate-200 bg-white">
-
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between px-5 py-4 lg:px-8">
-
-          <Link
-            href="/"
-            className="flex items-center gap-3"
-          >
-
-            <CareSphereLogo />
-
-          </Link>
-
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Dashboard
-          </Link>
-
-        </div>
-
-      </header>
+      
 
       {/* CONTENT */}
 
