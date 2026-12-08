@@ -64,6 +64,16 @@ function Workspace() {
       setEdit(null);
     } catch(e) { setError(e.message); } finally { setBusy(false); }
   }
+  async function startDecision() {
+    if (busy || items.length < 2 || !circle?.can_write) return;
+    if (!window.confirm("Create a draft family decision using all shortlisted providers?")) return;
+    setBusy(true); setError("");
+    try {
+      const response = await authFetch(API_URL+"/api/family/decisions/from-shortlist/", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({care_circle:circle.id})});
+      if (!response?.ok) { const data = await response?.json(); throw new Error(typeof data?.detail === "string" ? data.detail : "Unable to create a decision. Check your voting permissions."); }
+      window.location.assign("/family-decisions?service_user="+encodeURIComponent(circle.service_user));
+    } catch(e) {setError(e.message);setBusy(false);}
+  }
   const link = "rounded-xl border border-teal-200 px-4 py-3 font-bold text-teal-800";
   return <main className="min-h-screen bg-slate-50 px-5 py-10 text-slate-900 lg:px-10">
     <section className="rounded-[28px] bg-[#063B36] p-8 text-white lg:p-12">
@@ -93,7 +103,7 @@ function Workspace() {
         ].map(([label,render]) => <tr key={label} className="border-t border-slate-200"><th scope="row" className="bg-slate-50 p-5 text-sm">{label}</th>{items.map(item => <td key={item.id} className="border-l border-slate-200 p-5 align-top">{render(item.provider_details)}</td>)}</tr>)}
         <tr className="border-t border-slate-200"><th scope="row" className="bg-slate-50 p-5">Family notes</th>{items.map(item => <td key={item.id} className="border-l border-slate-200 p-5 align-top">{edit === item.id ? <><textarea aria-label="Family notes" className="w-full rounded-lg border p-3" rows={4} value={note} onChange={e=>setNote(e.target.value)} disabled={busy}/><button className={link} disabled={busy} onClick={()=>change(item,false)}>Save notes</button> <button disabled={busy} onClick={()=>setEdit(null)}>Cancel</button></> : <><p className="whitespace-pre-wrap">{item.notes || "No family notes yet."}</p>{circle.can_write && <button className="mt-3 text-teal-800 underline" disabled={busy} onClick={()=>{setEdit(item.id);setNote(item.notes || "");}}>Edit notes</button>}</>}{circle.can_write && edit !== item.id && <button className="mt-3 block text-red-700 underline" disabled={busy} onClick={()=>change(item,true)}>Remove provider</button>}</td>)}</tr>
         </tbody></table></div>}
-      <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6"><h2 className="text-xl font-bold">Family decisions</h2><p className="mt-2 text-slate-600">Discuss your shortlist before choosing a provider. Automatic voting from this shortlist is not yet connected.</p><Link className={"mt-4 inline-block "+link} href={"/family-decisions?service_user="+circle.service_user}>Open family decisions</Link></section>
+      <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6"><h2 className="text-xl font-bold">Family decisions</h2><p className="mt-2 text-slate-600">Discuss your shortlist before choosing a provider. Create a draft decision using your shortlisted providers, then open voting when your family is ready.</p>{circle.can_write && <button disabled={busy || items.length < 2} onClick={startDecision} className="mt-4 mr-3 rounded-xl bg-teal-700 px-4 py-3 font-bold text-white disabled:opacity-50">Start family decision</button>}<Link className={"mt-4 inline-block "+link} href={"/family-decisions?service_user="+circle.service_user}>Open family decisions</Link></section>
     </>}
   </main>;
 }
