@@ -29,7 +29,7 @@ import { API_URL } from "../lib/config";
 
 const PROVIDER_ITEMS = [
   { label: "Overview", href: "/provider-dashboard", icon: Home },
-  { label: "Bookings", href: "/bookings", icon: CalendarDays },
+  { label: "Care enquiries", href: "/bookings", icon: CalendarDays },
   { label: "Company profile", href: "/provider-profile", icon: User },
   { label: "Notifications", href: "/notifications", icon: Bell },
 ];
