@@ -191,6 +191,28 @@ class LoginView(APIView):
         )
 
 
+class PasswordChangeView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        current = request.data.get("current_password")
+        new = request.data.get("new_password")
+        if not isinstance(current, str) or not isinstance(new, str) or not new:
+            return Response({"detail": "Enter your current and new passwords."}, status=400)
+        user = request.user
+        if not user.check_password(current):
+            return Response({"detail": "Current password is incorrect."}, status=400)
+        if current == new:
+            return Response({"detail": "Choose a different password."}, status=400)
+        try:
+            validate_password(new, user=user)
+        except ValidationError as error:
+            return Response({"detail": " ".join(error.messages)}, status=400)
+        user.set_password(new)
+        user.save(update_fields=["password", "updated_at"])
+        return Response({"message": "Password changed successfully."})
+
+
 class UserProfileView(generics.RetrieveUpdateAPIView):
     serializer_class = UserSerializer
     permission_classes = [permissions.IsAuthenticated]
