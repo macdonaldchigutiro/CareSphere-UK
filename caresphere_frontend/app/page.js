@@ -63,9 +63,9 @@ const matchStrategies = [
     icon: Users,
   },
   {
-    id: "emergency",
-    label: "Emergency Care",
-    description: "Immediate help",
+    id: "urgent",
+    label: "Urgent Care",
+    description: "Care at short notice",
     icon: Clock,
   },
 ];
@@ -91,7 +91,7 @@ function ProviderCard({ provider }) {
         <p className="break-words">{[provider.city, provider.county, provider.postcode].filter(Boolean).join(", ") || "Location not listed"}{provider.distance_miles != null ? ` · ${Number(provider.distance_miles).toFixed(1)} miles away` : ""}</p>
         <p>{provider.hourly_rate_min != null && provider.hourly_rate_min !== "" ? `From £${provider.hourly_rate_min}/hour` : "Contact provider for pricing"}</p>
         {provider.affordability && <div className="rounded-xl border border-slate-200 bg-white p-3"><p className="font-semibold text-slate-800">{({within_budget:"Estimated within budget",above_budget:"Estimated above budget",quote_required:"Quotation required",pricing_unknown:"Pricing not available"})[provider.affordability.status]}</p>{provider.affordability.weekly_cost_min != null && <p>Estimated weekly cost: £{Number(provider.affordability.weekly_cost_min).toFixed(2)}{provider.affordability.weekly_cost_max != null ? " – £"+Number(provider.affordability.weekly_cost_max).toFixed(2) : " minimum"}</p>}<p className="mt-1 text-xs">Confirm final fees with provider.</p></div>}
-        <p>Confirm availability with provider</p>
+        {provider.urgent_availability ? <div className="rounded-xl border border-slate-200 bg-white p-3"><p className="font-semibold text-slate-800">{provider.urgent_availability.status === "slots_listed" ? "Available slots listed" : "Contact to confirm availability"}</p>{provider.urgent_availability.earliest_start && <p>Earliest listed start: {new Date(provider.urgent_availability.earliest_start).toLocaleString("en-GB", {timeZone:"Europe/London"})}</p>}<p className="mt-1 text-xs">Confirm suitability and availability directly with the provider.</p></div> : <p>Confirm availability with provider</p>}
       </div>
       <div className="mb-5 flex flex-wrap gap-2">{(Array.isArray(services) ? services : []).slice(0,4).map((service,i) => <span key={i} className="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-600">{String(service).replaceAll("_"," ")}</span>)}</div>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -109,6 +109,8 @@ export default function Home() {
   const [distance, setDistance] = useState(25);
   const [budget, setBudget] = useState("500");
   const [weeklyHours, setWeeklyHours] = useState("20");
+  const [urgentTimeframe, setUrgentTimeframe] = useState("24h");
+  const [urgentCareType, setUrgentCareType] = useState("domiciliary");
   const validBudget = Number(budget) > 0 && Number(budget) <= 1000000 && Number(weeklyHours) > 0 && Number(weeklyHours) <= 168;
   const [familyInfoOpen, setFamilyInfoOpen] = useState(false);
   const [recommendationCount, setRecommendationCount] = useState(4);
@@ -174,6 +176,7 @@ export default function Home() {
 
   const handleMatch = () => {
     if (selectedStrategy === "budget" && !validBudget) return;
+    if (selectedStrategy === "urgent" && !locationTerm.trim()) return;
     setIsLoading(true);
     const query = searchTerm.trim();
     const location = locationTerm.trim();
@@ -193,6 +196,7 @@ export default function Home() {
 
     if (selectedStrategy === "distance" && location) params.set("sort", "distance");
     if (selectedStrategy === "budget") { params.set("sort","budget"); params.set("care_type","domiciliary"); params.set("weekly_budget",budget); params.set("weekly_hours",weeklyHours); }
+    if (selectedStrategy === "urgent") { params.set("sort", "urgent"); params.set("timeframe", urgentTimeframe); params.set("care_type", urgentCareType); }
     if (selectedStrategy === "family") params.set("mode", "family");
     const destination = params.toString()
       ? `/find-care?${params.toString()}`
@@ -213,6 +217,10 @@ export default function Home() {
         if (selectedStrategy === "budget") {
           if (!validBudget) throw new Error("Enter a positive weekly budget and up to 168 weekly care hours.");
           params.set("sort","budget"); params.set("care_type","domiciliary"); params.set("weekly_budget",budget); params.set("weekly_hours",weeklyHours);
+        }
+        if (selectedStrategy === "urgent") {
+          if (!locationTerm.trim()) throw new Error("Enter a town or postcode to find urgent care.");
+          params.set("sort", "urgent"); params.set("timeframe", urgentTimeframe); params.set("care_type", urgentCareType);
         }
         if (selectedStrategy === "trust") params.set("verification","verified");
         if (searchTerm.trim()) params.set("q",searchTerm.trim());
@@ -236,9 +244,9 @@ export default function Home() {
       } finally {
         if (!controller.signal.aborted) setRecommendationLoading(false);
       }
-    },300);
+    },locationTerm.trim() ? 700 : 300);
     return () => {clearTimeout(timer);controller.abort();};
-  },[searchTerm,locationTerm,distance,selectedStrategy,recommendationCount,selectedPlace,budget,weeklyHours,validBudget]);
+  },[searchTerm,locationTerm,distance,selectedStrategy,recommendationCount,selectedPlace,budget,weeklyHours,validBudget,urgentTimeframe,urgentCareType]);
 
   return (
     <main className="min-h-screen bg-[#F7FAFC] text-slate-950">
@@ -646,7 +654,7 @@ export default function Home() {
                     <button
                       key={strategy.id}
                       type="button"
-                      disabled={strategy.id === "emergency" || (strategy.id === "distance" && !locationTerm.trim())}
+                      disabled={strategy.id === "distance" && !locationTerm.trim()}
                       aria-pressed={isActive}
                       onClick={() => setSelectedStrategy(strategy.id)}
                       className={`flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition ${
@@ -671,7 +679,7 @@ export default function Home() {
                         </div>
 
                         <div className="text-xs text-slate-500">
-                          {strategy.id === "emergency" ? "Coming soon" : strategy.id === "distance" && !locationTerm.trim() ? "Enter a town or postcode" : strategy.description}
+                          {strategy.id === "distance" && !locationTerm.trim() ? "Enter a town or postcode" : strategy.description}
                         </div>
                       </div>
 
@@ -731,6 +739,19 @@ export default function Home() {
                   />
                 </div>
 
+                {selectedStrategy === "urgent" && <div className="space-y-3">
+                  <label className="block text-sm font-bold text-slate-800">When is care needed?
+                    <select value={urgentTimeframe} onChange={e => setUrgentTimeframe(e.target.value)} className="cs-field mt-2 w-full rounded-xl border border-slate-200 p-3">
+                      <option value="today">Today</option><option value="24h">Within 24 hours</option><option value="48h">Within 48 hours</option><option value="7d">Within 7 days</option>
+                    </select>
+                  </label>
+                  <label className="block text-sm font-bold text-slate-800">Care type
+                    <select value={urgentCareType} onChange={e => setUrgentCareType(e.target.value)} className="cs-field mt-2 w-full rounded-xl border border-slate-200 p-3">
+                      <option value="domiciliary">Domiciliary care</option><option value="residential">Residential care</option><option value="nursing">Nursing care</option><option value="live_in">Live-in care</option><option value="respite">Respite care</option><option value="day_care">Day care</option><option value="specialist">Specialist care</option>
+                    </select>
+                  </label>
+                  <p className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">For short-notice social care, not medical emergencies. For life-threatening emergencies, call 999.</p>
+                </div>}
                 {selectedStrategy === "budget" && <div className="space-y-3">
                   <label className="block text-sm font-bold text-slate-800">Weekly budget (£)
                     <input type="number" min="1" max="1000000" value={budget} onChange={e => setBudget(e.target.value)} className="cs-field mt-2 w-full rounded-xl border border-slate-200 p-3" />
@@ -744,10 +765,10 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={handleMatch}
-                  disabled={selectedStrategy === "budget" && !validBudget}
+                  disabled={(selectedStrategy === "budget" && !validBudget) || (selectedStrategy === "urgent" && !locationTerm.trim())}
                   className="mt-7 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#032F2B] py-3.5 text-sm font-bold text-white transition hover:bg-slate-800"
                 >
-                  Update matches
+                  {selectedStrategy === "urgent" ? "Find urgent care" : "Update matches"}
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
@@ -801,6 +822,7 @@ export default function Home() {
               </div>
             </div>
 
+            {selectedStrategy === "urgent" && !recommendationLoading && !recommendationError && !filteredProviders.some(p => p.urgent_availability?.status === "slots_listed") && <p className="mb-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">No listed availability on this page. Contact suitable providers directly to confirm short-notice care.</p>}
             {selectedStrategy === "budget" && !recommendationLoading && !recommendationError && !filteredProviders.some(p => p.affordability?.status === "within_budget") && <p className="mb-5 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm text-teal-900">No providers with estimated within-budget pricing on this page. Contact providers for a quotation.</p>}
             {recommendationLoading ? (
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
