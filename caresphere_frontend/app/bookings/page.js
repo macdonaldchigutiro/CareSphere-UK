@@ -691,14 +691,14 @@ export default function BookingsPage() {
 
       {/* HEADER */}
 
-      <header className="border-b border-slate-200 bg-white">
+      {!isProvider && (<header className="border-b border-slate-200 bg-white">
   <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 lg:px-8">
     <Link href={dashboardPath} aria-label="CareSphere dashboard" style={{ minWidth: 0 }}>
       <img src="/images/caresphere-approved-logo.png" alt="CareSphere UK â€” Care with confidence" style={{ width: 240, maxWidth: "100%", height: "auto", display: "block" }} />
     </Link>
     <Link href={dashboardPath} className="shrink-0 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Dashboard</Link>
   </div>
-</header>
+</header>)}
 
 
       {/* CONTENT */}
@@ -724,7 +724,7 @@ export default function BookingsPage() {
               <h1 className={isProvider ? "mt-1 text-3xl font-extrabold tracking-[-0.025em] text-[#0A2035]" : "mt-3 text-4xl font-black tracking-tight md:text-5xl"}>
 
                 {isProvider
-                  ? "Bookings"
+                  ? "Care enquiries"
                   : "Your care requests and bookings."}
 
               </h1>
@@ -732,7 +732,7 @@ export default function BookingsPage() {
               <p className={isProvider ? "mt-1 max-w-2xl text-sm text-slate-500" : "mt-4 max-w-2xl text-lg leading-8 text-slate-300"}>
 
                 {isProvider
-                  ? "Review enquiries, assign staff and move every booking safely through the care journey."
+                  ? "Review requests from families and record agreed care arrangements."
                   : "Track your care requests from enquiry through to confirmed, active and completed care."}
 
               </p>
@@ -807,7 +807,7 @@ export default function BookingsPage() {
           />
 
           <SummaryCard
-            title="Active care"
+            title={isProvider ? "Care arranged" : "Active care"}
             value={
               activeCount
             }
@@ -842,7 +842,7 @@ export default function BookingsPage() {
               <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#0F766E]">
 
                 {isProvider
-                  ? "All bookings"
+                  ? "All care enquiries"
                   : "Booking history"}
 
               </p>
@@ -852,10 +852,10 @@ export default function BookingsPage() {
                 {bookings.length ===
                 1
                   ? isProvider
-                    ? "1 booking"
+                    ? "1 care enquiry"
                     : "1 care request"
                   : isProvider
-                  ? `${bookings.length} bookings`
+                  ? `${bookings.length} care enquiries`
                   : `${bookings.length} care requests`}
 
               </h2>
@@ -880,7 +880,7 @@ export default function BookingsPage() {
                 }
                 placeholder={
                   isProvider
-                    ? "Search bookings..."
+                    ? "Search care enquiries..."
                     : "Search bookings..."
                 }
                 className="cs-input w-full py-3.5 pl-12 pr-4 outline-none"
@@ -896,7 +896,7 @@ export default function BookingsPage() {
                 ["all", "All"],
                 ["pending", "New"],
                 ["accepted", "Accepted"],
-                ["active", "Active care"],
+                ["active", "Care arranged"],
                 ["completed", "Completed"],
               ].map(([value, label]) => (
                 <button
@@ -1284,24 +1284,6 @@ export default function BookingsPage() {
                               Request accepted. Confirm when the care arrangement is final.
                             </p>
 
-                            {!booking.assigned_staff && (
-                              <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                                <p className="font-bold">
-                                  Staff assignment required
-                                </p>
-                                <p className="mt-1">
-                                  Assign an available staff member before confirming this booking.
-                                </p>
-                                <Link
-                                  href="/provider-dashboard"
-                                  className="mt-3 inline-flex items-center gap-2 rounded-lg bg-amber-700 px-4 py-2 font-bold text-white hover:bg-amber-800"
-                                >
-                                  <User className="h-4 w-4" />
-                                  Go to staff assignment
-                                </Link>
-                              </div>
-                            )}
-
                             {bookingActionMessages[
                               booking.id
                             ] && (
@@ -1332,9 +1314,7 @@ export default function BookingsPage() {
                               )
                             }
                             disabled={
-                              actionLoadingId !==
-                                null ||
-                              !booking.assigned_staff
+                              actionLoadingId !== null
                             }
                             className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
                           >
@@ -1346,7 +1326,7 @@ export default function BookingsPage() {
                               <CheckCircle2 className="h-4 w-4" />
                             )}
 
-                            Confirm booking
+                            Confirm care arrangement
 
                           </button>
 
