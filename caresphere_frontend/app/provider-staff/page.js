@@ -821,7 +821,7 @@ export default function ProviderStaffPage() {
 
         {/* TITLE */}
 
-        <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
+        <div className="cs-cosmic-heading flex flex-col justify-between gap-5 md:flex-row md:items-center">
 
           <div>
             <p className="text-sm font-semibold text-[#087F68]">
