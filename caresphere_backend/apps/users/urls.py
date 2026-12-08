@@ -2,6 +2,7 @@ from django.urls import path
 
 from .views import (
     RegisterView,
+    PasswordChangeView,
     LoginView,
     UserProfileView,
     VerifyEmailView,
@@ -26,6 +27,7 @@ from .admin_actions import (
 )
 
 urlpatterns = [
+    path('password-change/', PasswordChangeView.as_view(), name='password-change'),
     path(
         "register/",
         RegisterView.as_view(),
