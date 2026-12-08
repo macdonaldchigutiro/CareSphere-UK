@@ -102,14 +102,14 @@ export default function WorkspaceNavigation() {
   const roleHome = user ? getDashboardPath(user) : null;
   const isProvider = roleHome === "/provider-dashboard";
 
-  useEffect(() => {
-    document.body.classList.toggle("cs-provider-workspace", isProvider);
-    return () => document.body.classList.remove("cs-provider-workspace");
-  }, [isProvider]);
-
   const isWorkspacePath = WORKSPACE_PATHS.some((path) =>
     pathMatches(pathname, path)
   );
+
+  useEffect(() => {
+    document.body.classList.toggle("cs-provider-workspace", isProvider && isWorkspacePath);
+    return () => document.body.classList.remove("cs-provider-workspace");
+  }, [isProvider, isWorkspacePath]);
 
   if (!isWorkspacePath || !user) {
     return null;
@@ -124,7 +124,7 @@ export default function WorkspaceNavigation() {
   if (isProvider) {
     return (
       <>
-        <aside aria-label="Provider navigation" className="fixed inset-y-0 left-0 z-50 hidden w-[248px] flex-col bg-gradient-to-b from-[#032F2B] via-[#063D37] to-[#022824] text-white shadow-[12px_0_36px_rgba(3,47,43,0.12)] lg:flex">
+        <aside aria-label="Provider navigation" className="cs-cosmic-navigation fixed inset-y-0 left-0 z-50 hidden w-[248px] flex-col bg-gradient-to-b from-[#032F2B] via-[#063D37] to-[#022824] text-white shadow-[12px_0_36px_rgba(3,47,43,0.12)] lg:flex">
           <Link href="/provider-dashboard" className="border-b border-white/10 px-6 py-6">
             <CareSphereLogo light context="Provider" className="[&>svg]:h-11 [&>svg]:w-11" />
           </Link>
@@ -163,7 +163,7 @@ export default function WorkspaceNavigation() {
           </div>
         </aside>
 
-        <nav aria-label="Care company workspace" className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 px-4 py-3 shadow-sm backdrop-blur-xl lg:hidden">
+        <nav aria-label="Care company workspace" className="cs-cosmic-mobile-nav sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 px-4 py-3 shadow-sm backdrop-blur-xl lg:hidden">
           <div className="flex items-center gap-2 overflow-x-auto">
             <Link href="/provider-dashboard" className="mr-2 shrink-0">
               <CareSphereLogo compact />
@@ -186,7 +186,7 @@ export default function WorkspaceNavigation() {
   return (
     <nav
       aria-label={`${isProvider ? "Care company" : "Client and family"} workspace`}
-      className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 shadow-[0_6px_24px_rgba(6,27,44,0.06)] backdrop-blur-xl"
+      className="cs-cosmic-mobile-nav sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 shadow-[0_6px_24px_rgba(6,27,44,0.06)] backdrop-blur-xl"
     >
       <div className="mx-auto flex max-w-[1560px] items-center gap-2 overflow-x-auto px-4 py-3 lg:px-8">
         <Link
