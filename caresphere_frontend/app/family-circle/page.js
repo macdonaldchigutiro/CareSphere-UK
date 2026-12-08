@@ -1133,6 +1133,7 @@ function FamilyCircleContent() {
   badge="Open"
 />
 
+    <FeatureBlock title="Shared provider shortlist" text="Compare shortlisted care providers and manage shared notes." href={`/family-shortlist?service_user=${serviceUserId}`} badge="Open" />
     <FeatureBlock
       title="Family decisions"
       text="Create care decisions, vote together and record agreed outcomes."
