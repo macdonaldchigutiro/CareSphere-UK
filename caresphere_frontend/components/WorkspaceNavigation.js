@@ -89,10 +89,12 @@ export default function WorkspaceNavigation() {
 
     const timer = window.setTimeout(updateUser, 0);
     window.addEventListener("storage", updateUser);
+    window.addEventListener("caresphere-profile-updated", updateUser);
 
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener("storage", updateUser);
+      window.removeEventListener("caresphere-profile-updated", updateUser);
     };
   }, [pathname]);
 
@@ -185,7 +187,7 @@ export default function WorkspaceNavigation() {
       aria-label={`${isProvider ? "Care company" : "Client and family"} workspace`}
       className="cs-cosmic-mobile-nav sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 shadow-[0_6px_24px_rgba(6,27,44,0.06)] backdrop-blur-xl"
     >
-      <div className="mx-auto flex max-w-[1560px] items-center gap-2 overflow-x-auto px-4 py-3 lg:px-8">
+      <div className="mx-auto flex max-w-[1560px] items-center gap-1 flex-wrap px-4 py-3 lg:px-8">
         <Link
           href={roleHome}
           className="mr-3 flex shrink-0 items-center gap-3 border-r border-slate-200 pr-5 font-black text-[#123B36]"
