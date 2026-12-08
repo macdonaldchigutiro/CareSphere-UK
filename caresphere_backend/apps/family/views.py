@@ -935,7 +935,9 @@ class FamilyDecisionViewSet(viewsets.ModelViewSet):
             result_message = f'"{decision.title}" ' f"has been approved."
 
             if decision.chosen_option:
-                result_message += " Selected option: " f"{decision.chosen_option}."
+                import re
+                option_label = re.sub(r"\s*\[[0-9a-fA-F-]{36}\]$", "", str(decision.chosen_option))
+                result_message += f" Selected option: {option_label}."
 
             result_type = Notification.NotificationType.SUCCESS
 
