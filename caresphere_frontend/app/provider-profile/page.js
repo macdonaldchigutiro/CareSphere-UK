@@ -1,5 +1,5 @@
 "use client";
-import CareSphereLogo from "../../components/CareSphereLogo";
+
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -255,6 +255,8 @@ function Toggle({
   return (
     <button
       type="button"
+      role="switch"
+      aria-checked={checked}
       onClick={() => onChange(!checked)}
       className={[
         "flex w-full items-center justify-between gap-4",
@@ -304,7 +306,7 @@ function Section({
   children,
 }) {
   return (
-    <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+    <section id={title.toLowerCase().replace(/[^a-z0-9]+/g, "-")} className="scroll-mt-8 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
       <div className="border-b border-slate-100 px-6 py-5 sm:px-7">
         <div className="flex items-start gap-3">
           <div className="rounded-xl bg-teal-50 p-2.5 text-teal-700">
@@ -378,6 +380,19 @@ export default function ProviderProfilePage() {
       JSON.stringify(originalForm)
     );
   }, [form, originalForm]);
+
+  const sections = [
+    ["Business information", Boolean(originalForm.company_name?.trim() && originalForm.business_type)],
+    ["Contact details", Boolean(originalForm.phone?.trim() && originalForm.email?.trim())],
+    ["Business address", ["address_line1", "city", "county", "postcode", "country"].every(key => String(originalForm[key] ?? "").trim())],
+    ["Care services", originalForm.care_types.length > 0],
+    ["Specialisations", null],
+    ["Pricing & funding", null],
+    ["Capacity & availability", null],
+    ["Compliance & verification", null],
+  ];
+  const requiredSections = sections.filter(([, done]) => done !== null);
+  const completed = requiredSections.filter(([, done]) => done).length;
 
   useEffect(() => {
     async function loadProviderProfile() {
@@ -708,16 +723,6 @@ export default function ProviderProfilePage() {
 
   return (
     <main className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 lg:px-8">
-          <Link href="/provider-dashboard" aria-label="CareSphere provider dashboard">
-            <CareSphereLogo context="Provider workspace" />
-          </Link>
-          <Link href="/provider-dashboard" className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-            Dashboard
-          </Link>
-        </div>
-      </header>
 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
@@ -787,6 +792,23 @@ export default function ProviderProfilePage() {
             {success}
           </div>
         )}
+
+        <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-bold text-slate-900">Profile setup</h2>
+            <span className="text-sm font-semibold text-teal-700">{completed} of {requiredSections.length} basic sections completed</span>
+          </div>
+          <progress className="mt-3 h-2 w-full accent-teal-700" value={completed} max={requiredSections.length} aria-label="Saved basic profile progress" />
+          <p className="mt-2 text-sm text-slate-500">Based on saved profile details. This is not verification or approval to publish.</p>
+          <nav aria-label="Profile sections" className="mt-4 flex flex-wrap gap-2">
+            {sections.map(([title, done]) => (
+              <a key={title} href={`#${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-700 hover:border-teal-500 hover:bg-teal-50">
+                {done === true && <CheckCircle2 size={15} className="text-teal-700" />}
+                {title}{done === false && <span className="text-xs text-slate-500">· To do</span>}
+              </a>
+            ))}
+          </nav>
+        </div>
 
         <form
           onSubmit={handleSubmit}
@@ -1215,8 +1237,8 @@ export default function ProviderProfilePage() {
                     value
                   )
                 }
-                label="Emergency care available"
-                description="Indicate that your service may be able to respond to urgent care requirements."
+                label="Short-notice care"
+                description="Indicate that your service may respond to short-notice social care enquiries. This does not confirm availability for a specific request."
               />
             </div>
           </Section>
@@ -1352,7 +1374,7 @@ export default function ProviderProfilePage() {
                 <p className="text-sm font-semibold text-slate-800">
                   {hasChanges
                     ? "You have unsaved changes."
-                    : "Your profile is up to date."}
+                    : "No unsaved changes."}
                 </p>
 
                 <p className="mt-1 text-xs text-slate-500">
