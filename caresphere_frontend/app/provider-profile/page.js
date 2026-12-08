@@ -728,7 +728,7 @@ export default function ProviderProfilePage() {
         <div className="cs-cosmic-heading mb-8 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
           <div>
             <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-teal-700">
-              Company profile
+              Provider marketplace
             </p>
 
             <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
