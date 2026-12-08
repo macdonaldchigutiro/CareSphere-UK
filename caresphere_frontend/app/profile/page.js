@@ -1,14 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import {
-  ArrowLeft,
   CalendarDays,
   CheckCircle2,
-  HeartHandshake,
   Mail,
   Phone,
   Save,
@@ -19,7 +16,6 @@ import {
 import {
   authFetch,
   createLoginUrl,
-  getDashboardPath,
   getAuthStorage,
   updateStoredUser,
 } from "../../lib/auth";
@@ -47,8 +43,7 @@ export default function ProfilePage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const dashboardPath =
-    getDashboardPath(profile);
+
 
   // ======================================================
   // LOGIN REDIRECT
@@ -387,49 +382,7 @@ export default function ProfilePage() {
   return (
     <main className="min-h-screen bg-[#F7FAFC] text-slate-950">
 
-      {/* HEADER */}
 
-      <header className="border-b border-slate-200 bg-white">
-
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between px-5 py-4 lg:px-8">
-
-          <Link
-            href="/"
-            className="flex items-center gap-3"
-          >
-
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0F766E] text-white">
-              <HeartHandshake className="h-6 w-6" />
-            </div>
-
-            <div>
-
-              <div className="text-xl font-extrabold tracking-tight">
-                CareSphere
-                <span className="text-[#0F766E]">
-                  {" "}UK
-                </span>
-              </div>
-
-              <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-                Care with confidence
-              </div>
-
-            </div>
-
-          </Link>
-
-          <Link
-            href={dashboardPath}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to dashboard
-          </Link>
-
-        </div>
-
-      </header>
 
       <div className="mx-auto max-w-[1200px] px-5 py-10 lg:px-8">
 
