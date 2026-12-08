@@ -289,6 +289,7 @@ export function updateStoredUser(
       user
     )
   );
+  window.dispatchEvent(new Event('caresphere-profile-updated'));
 }
 
 
