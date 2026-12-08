@@ -728,35 +728,12 @@ export default function FindCarePage() {
   // CQC STYLING
   // ======================================================
 
-  const getCqcClasses = (rating) => {
-    const value = String(
-      rating || ""
-    ).toLowerCase();
-
-    if (
-      value === "outstanding"
-    ) {
-      return "bg-emerald-50 text-emerald-700";
-    }
-
-    if (value === "good") {
-      return "bg-blue-50 text-blue-700";
-    }
-
-    if (
-      value.includes("requires")
-    ) {
-      return "bg-amber-50 text-amber-700";
-    }
-
-    if (
-      value === "inadequate"
-    ) {
-      return "bg-red-50 text-red-700";
-    }
-
-    return "bg-slate-100 text-slate-600";
-  };
+  const getCqcClasses = (rating) => ({
+    "outstanding": "bg-teal-100 text-teal-900",
+    "good": "bg-emerald-50 text-emerald-700",
+    "requires improvement": "bg-amber-100 text-amber-900",
+    "inadequate": "bg-red-100 text-red-800",
+  })[String(rating || "").trim().toLowerCase()] || "bg-slate-100 text-slate-600";
 
   // ======================================================
   // CLEAR FILTERS
@@ -1026,7 +1003,7 @@ export default function FindCarePage() {
 
               </div>
 
-              {sortBy === "urgent" && <div className="mt-5 space-y-3 rounded-xl border border-teal-200 bg-teal-50 p-3"><label className="block text-sm font-bold">When is care needed?<select value={urgentTimeframe} onChange={e => setUrgentTimeframe(e.target.value)} className="mt-2 w-full rounded-lg border border-slate-200 bg-white p-2"><option value="today">Today</option><option value="24h">Within 24 hours</option><option value="48h">Within 48 hours</option><option value="7d">Within 7 days</option></select></label><p className="text-xs text-slate-700">Enter a location and care type. For life-threatening medical emergencies, call 999.</p></div>}
+              {sortBy === "urgent" && <div className="mt-5 space-y-3 rounded-xl border border-teal-200 bg-teal-50 p-3"><label className="block text-sm font-bold">When is care needed?<select value={urgentTimeframe} onChange={e => { const value = e.target.value; setUrgentTimeframe(value); const url = new URL(window.location.href); url.searchParams.set("timeframe", value); window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash); }} className="mt-2 w-full rounded-lg border border-slate-200 bg-white p-2"><option value="today">Today</option><option value="24h">Within 24 hours</option><option value="48h">Within 48 hours</option><option value="7d">Within 7 days</option></select></label><p className="text-xs text-slate-700">Enter a location and care type. For life-threatening medical emergencies, call 999.</p></div>}
               {sortBy === "budget" && <div className="mt-5 space-y-3 rounded-xl border border-teal-200 bg-teal-50 p-3">
                 <label className="block text-sm font-bold">Weekly budget (£)<input type="number" min="1" max="1000000" value={budget} onChange={e => setBudget(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2" /></label>
                 <label className="block text-sm font-bold">Weekly care hours<input type="number" min="1" max="168" step="0.5" value={weeklyHours} onChange={e => setWeeklyHours(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2" /></label>
@@ -1576,7 +1553,7 @@ export default function FindCarePage() {
 
                               </div>
 
-                              <div className="flex items-center gap-3 text-sm text-slate-600">
+                              {!provider.urgent_availability && (<div className="flex items-center gap-3 text-sm text-slate-600">
 
                                 <ShieldCheck className="h-4 w-4 text-[#0F766E]" />
 
@@ -1596,7 +1573,7 @@ export default function FindCarePage() {
                                     : "Not accepting new clients"}
                                 </span>
 
-                              </div>
+                              </div>)}
 
                             </div>
 
@@ -1698,10 +1675,10 @@ export default function FindCarePage() {
                               {provider.phone ? (
                                 <a
                                   href={`tel:${provider.phone}`}
-                                  className="cs-action-secondary flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                                  className={sortBy === "urgent" ? "cs-action-primary flex items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#0D655F] order-last" : "cs-action-secondary flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"}
                                 >
                                   <Phone className="h-4 w-4" />
-                                  Call
+                                  {sortBy === "urgent" ? "Call provider" : "Call"}
                                 </a>
                               ) : (
                                 <div />
@@ -1712,7 +1689,7 @@ export default function FindCarePage() {
                                   href={provider.external_url}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="cs-action-primary flex items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#0D655F]"
+                                  className={sortBy === "urgent" && provider.phone ? "cs-action-secondary flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50" : "cs-action-primary flex items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#0D655F]"}
                                 >
                                   View on CQC
                                   <ExternalLink className="h-4 w-4" />
@@ -1720,7 +1697,7 @@ export default function FindCarePage() {
                               ) : (
                                 <Link
                                   href={`/providers/${provider.id}`}
-                                  className="cs-action-primary flex items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#0D655F]"
+                                  className={sortBy === "urgent" && provider.phone ? "cs-action-secondary flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50" : "cs-action-primary flex items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#0D655F]"}
                                 >
                                   View provider
                                   <ArrowRight className="h-4 w-4" />
