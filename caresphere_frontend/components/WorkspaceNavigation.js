@@ -21,8 +21,11 @@ import CareSphereLogo from "./CareSphereLogo";
 import {
   getDashboardPath,
   clearAuthSession,
+  authFetch,
   getStoredUser,
 } from "../lib/auth";
+
+import { API_URL } from "../lib/config";
 
 const PROVIDER_ITEMS = [
   { label: "Overview", href: "/provider-dashboard", icon: Home },
@@ -72,6 +75,15 @@ export default function WorkspaceNavigation() {
   const pathname = usePathname();
   const router = useRouter();
   const [user, setUser] = useState(null);
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    if (!user || getDashboardPath(user) !== "/dashboard") { setUnread(0); return; }
+    let cancelled = false;
+    authFetch(`${API_URL}/api/notifications/notifications/unread-count/`).then(async response => {
+      if (response?.ok) { const data = await response.json(); if (!cancelled) setUnread(Number(data.unread_count) || 0); }
+    }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [user, pathname]);
 
   useEffect(() => {
     const updateUser = () => {
@@ -204,6 +216,7 @@ export default function WorkspaceNavigation() {
             >
               <Icon className="h-4 w-4" />
               {label}
+              {href === "/notifications" && unread > 0 && <span className="rounded-full bg-red-600 px-1.5 text-xs text-white" aria-label={`${unread} unread notifications`}>{unread > 9 ? "9+" : unread}</span>}
             </Link>
           );
         })}
