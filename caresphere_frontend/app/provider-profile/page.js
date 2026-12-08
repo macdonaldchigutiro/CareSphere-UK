@@ -388,7 +388,7 @@ export default function ProviderProfilePage() {
     ["Care services", originalForm.care_types.length > 0],
     ["Specialisations", null],
     ["Pricing & funding", null],
-    ["Capacity & availability", null],
+    ["Client acceptance", null],
     ["Compliance & verification", null],
   ];
   const requiredSections = sections.filter(([, done]) => done !== null);
@@ -1179,39 +1179,9 @@ export default function ProviderProfilePage() {
 
           <Section
             icon={Users}
-            title="Capacity & availability"
+            title="Client acceptance"
             description="Control whether families can currently consider your service for new care."
           >
-            <div className="mb-6 grid gap-5 md:grid-cols-3">
-              <InputField
-                label="Maximum client capacity"
-                name="max_capacity"
-                value={form.max_capacity}
-                onChange={handleChange}
-                type="number"
-                min="1"
-                required
-              />
-
-              <InputField
-                label="Current clients"
-                name="current_clients"
-                value={form.current_clients}
-                onChange={handleChange}
-                type="number"
-                disabled
-              />
-
-              <InputField
-                label="Registered staff"
-                name="staff_count"
-                value={form.staff_count}
-                onChange={handleChange}
-                type="number"
-                disabled
-              />
-            </div>
-
             <div className="grid gap-4 md:grid-cols-2">
               <Toggle
                 checked={
