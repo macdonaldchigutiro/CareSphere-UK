@@ -29,6 +29,8 @@ import {
   authFetch,
   createLoginUrl,
   getAuthStorage,
+  getStoredUser,
+  getDashboardPath,
 } from "../../lib/auth";
 import {
   isFullUkPostcode,
@@ -38,6 +40,16 @@ import { API_URL } from "../../lib/config";
 
 export default function FindCarePage() {
   const router = useRouter();
+  const [showPublicHeader, setShowPublicHeader] = useState(false);
+  useEffect(() => {
+    const sync = () => {
+      const user = getStoredUser();
+      setShowPublicHeader(!user || getDashboardPath(user) === '/admin-dashboard');
+    };
+    sync();
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, []);
 
   const [providers, setProviders] = useState([]);
   const [familyMode, setFamilyMode] = useState(false);
@@ -738,6 +750,7 @@ export default function FindCarePage() {
 
       {/* HEADER */}
 
+      {showPublicHeader && (
       <header className="cs-header border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between px-5 py-4 lg:px-8">
 
@@ -764,6 +777,7 @@ export default function FindCarePage() {
           </div>
         </div>
       </header>
+      )}
 
       {/* HERO */}
 
