@@ -40,6 +40,7 @@ export default function FindCarePage() {
   const router = useRouter();
 
   const [providers, setProviders] = useState([]);
+  const [familyMode, setFamilyMode] = useState(false);
   const [savedProviders, setSavedProviders] = useState({});
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -86,6 +87,7 @@ export default function FindCarePage() {
   // browser URL after mount avoids a server/client hydration mismatch.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    setFamilyMode(params.get("mode") === "family");
     const query = params.get("q")?.trim();
     const location =
       params.get("origin_postcode")?.trim() ||
@@ -710,20 +712,21 @@ export default function FindCarePage() {
 
             <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-sm font-semibold text-[#6EE7D8]">
               <Search className="h-4 w-4" />
-              Find care across the UK
+              {familyMode ? "Family Choice" : "Find care across the UK"}
             </div>
 
             <h1 className="mt-5 max-w-4xl text-4xl font-black tracking-[-0.035em] text-white md:text-6xl lg:text-7xl">
-              Find trusted care
-              <span className="block text-[#6EE7D8]">near you.</span>
+              {familyMode ? "Find care together" : "Find trusted care"}
+              <span className="block text-[#6EE7D8]">{familyMode ? "as a family." : "near you."}</span>
             </h1>
 
             <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-300">
-              Compare regulated providers, understand why they match and request care with confidence.
+              {familyMode ? "Explore care providers for your family. Results use standard discovery ranking; family preferences are not yet applied." : "Compare regulated providers, understand why they match and request care with confidence."}
             </p>
 
           </div>
 
+          {familyMode && <div className="mt-5 max-w-2xl rounded-2xl border border-white/20 bg-white/10 p-4 text-sm text-white"><p className="font-semibold">Your Family Care Circle</p><p className="mt-1 text-slate-200">Create or manage a care recipient and their circle from your dashboard. Shared shortlist controls will be available in the next integration step.</p><Link href="/dashboard" className="mt-3 inline-flex font-semibold text-[#6EE7D8] underline">Open dashboard</Link></div>}
           <div className="mt-9 grid max-w-5xl gap-3 rounded-[24px] border border-white/10 bg-white/10 p-3 shadow-2xl backdrop-blur md:grid-cols-[1fr_0.85fr]">
 
             <div className="relative">
