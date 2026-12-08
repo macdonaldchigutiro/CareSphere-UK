@@ -928,3 +928,27 @@ class SavedProvider(models.Model):
 
     def __str__(self):
         return f"{self.user.email} saved " f"{self.provider.company_name}"
+
+
+class FamilyShortlist(models.Model):
+    """A provider shortlisted for a specific care circle."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    care_circle = models.ForeignKey(CareCircle, on_delete=models.CASCADE, related_name="shortlisted_providers")
+    provider = models.ForeignKey("care_providers.CareProvider", on_delete=models.CASCADE, null=True, blank=True)
+    external_provider = models.ForeignKey("care_providers.ExternalProviderLocation", on_delete=models.CASCADE, null=True, blank=True)
+    added_by = models.ForeignKey("users.User", on_delete=models.SET_NULL, null=True, blank=True)
+    notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "id"]
+        constraints = [
+            models.CheckConstraint(
+                check=(models.Q(provider__isnull=False, external_provider__isnull=True) |
+                       models.Q(provider__isnull=True, external_provider__isnull=False)),
+                name="family_shortlist_exactly_one_provider",
+            ),
+            models.UniqueConstraint(fields=["care_circle", "provider"], condition=models.Q(provider__isnull=False), name="family_shortlist_unique_internal"),
+            models.UniqueConstraint(fields=["care_circle", "external_provider"], condition=models.Q(external_provider__isnull=False), name="family_shortlist_unique_external"),
+        ]
