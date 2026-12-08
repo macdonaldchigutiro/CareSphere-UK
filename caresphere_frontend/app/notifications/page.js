@@ -423,44 +423,7 @@ export default function NotificationsPage() {
 
       {/* HEADER */}
 
-      <header className="border-b border-slate-200 bg-white">
-
-        <div className="mx-auto flex max-w-[1200px] items-center justify-between px-5 py-4 lg:px-8">
-
-          <div className="flex items-center gap-3">
-
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0F766E] text-white">
-              <Bell className="h-6 w-6" />
-            </div>
-
-            <div>
-
-              <h1 className="text-xl font-black">
-                Notifications
-              </h1>
-
-              <p className="text-xs text-slate-500">
-                CareSphere updates and activity
-              </p>
-
-            </div>
-
-          </div>
-
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
-          >
-
-            <ArrowLeft className="h-4 w-4" />
-
-            Dashboard
-
-          </Link>
-
-        </div>
-
-      </header>
+      
 
 
       <div className="mx-auto max-w-[1200px] px-5 py-10 lg:px-8">
@@ -477,12 +440,12 @@ export default function NotificationsPage() {
                 Notification centre
               </p>
 
-              <h2 className="mt-3 text-4xl font-black tracking-tight">
-                Stay on top of your care activity.
+              <h2 className="mt-3 text-4xl font-semibold tracking-tight">
+                Your notifications
               </h2>
 
               <p className="mt-3 max-w-2xl text-slate-300">
-                Booking updates, family activity, reminders and important CareSphere messages appear here.
+                Care enquiry updates, family activity, reminders and important CareSphere messages appear here.
               </p>
 
             </div>
@@ -493,7 +456,7 @@ export default function NotificationsPage() {
                 Unread
               </p>
 
-              <p className="mt-1 text-3xl font-black">
+              <p className="mt-1 text-3xl font-semibold">
                 {unreadCount}
               </p>
 
@@ -523,7 +486,7 @@ export default function NotificationsPage() {
               Your notifications
             </p>
 
-            <h3 className="mt-2 text-2xl font-black">
+            <h3 className="mt-2 text-2xl font-semibold">
               {notifications.length ===
               1
                 ? "1 notification"
@@ -571,12 +534,12 @@ export default function NotificationsPage() {
               <BellOff className="h-8 w-8" />
             </div>
 
-            <h3 className="mt-6 text-2xl font-black">
+            <h3 className="mt-6 text-2xl font-semibold">
               No notifications yet
             </h3>
 
             <p className="mx-auto mt-3 max-w-lg leading-7 text-slate-500">
-              Booking updates, Family Circle activity and other CareSphere alerts will appear here.
+              Care enquiry updates, Family Circle activity and other CareSphere alerts will appear here.
             </p>
 
           </section>
@@ -631,8 +594,8 @@ export default function NotificationsPage() {
 
                             <div className="flex items-center gap-2">
 
-                              <h4 className="font-black text-slate-900">
-                                {notification.title}
+                              <h4 className="font-semibold text-slate-900">
+                                {notification.title === "Care request accepted" ? "Enquiry accepted for discussion" : notification.title.replace(/care request/gi, "care enquiry")}
                               </h4>
 
                               {!notification.is_read && (
@@ -642,7 +605,7 @@ export default function NotificationsPage() {
                             </div>
 
                             <p className="mt-2 leading-6 text-slate-600">
-                              {notification.message}
+                              {notification.message.replace(/\s*\[[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\]/gi, "").replace(/has accepted the care request for /g, "has accepted the care enquiry for discussion for ")}
                             </p>
 
                           </div>
