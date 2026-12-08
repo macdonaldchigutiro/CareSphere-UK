@@ -183,7 +183,7 @@ def update_live_vote_totals(decision):
     else:
         decision.approval_rate = 0
 
-    decision.chosen_option = winning_option
+    decision.chosen_option = None
 
     decision.save(
         update_fields=[
@@ -472,6 +472,54 @@ class FamilyDecisionViewSet(viewsets.ModelViewSet):
             )
 
         serializer.save(created_by=user)
+
+    @action(detail=False, methods=["post"], url_path="from-shortlist")
+    def from_shortlist(self, request):
+        from .models import FamilyShortlist
+        from uuid import UUID
+        try:
+            circle_id = UUID(str(request.data.get("care_circle")))
+        except (ValueError, TypeError):
+            raise ValidationError("Invalid care circle.")
+        circle = CareCircle.objects.filter(pk=circle_id, is_active=True).first()
+        if not circle or not get_circle_membership(request.user, circle) or not can_vote_on_decision(request.user, circle):
+            raise PermissionDenied("You cannot create a decision for this circle.")
+        entries = FamilyShortlist.objects.filter(care_circle=circle).select_related("provider", "external_provider")
+        options = []
+        for entry in entries:
+            p = entry.external_provider or entry.provider
+            if entry.external_provider_id and not p.is_active:
+                continue
+            name = p.name if entry.external_provider_id else p.company_name
+            options.append(f"{name} — {p.postcode} [{entry.id}]")
+        if len(options) < 2:
+            raise ValidationError("Shortlist at least two active providers.")
+        decision = FamilyDecision.objects.create(
+            care_circle=circle, created_by=request.user,
+            title="Choose a care provider",
+            description="Compare the shortlisted providers and agree on a preferred provider. Confirm suitability and availability before arranging care.",
+            decision_type=FamilyDecision.DecisionType.PROVIDER_SELECTION,
+            options=options, minimum_votes=max(1, voting_members(circle).count()),
+            allow_abstain=True, is_anonymous=False,
+        )
+        return Response(self.get_serializer(decision).data, status=status.HTTP_201_CREATED)
+
+    def perform_update(self, serializer):
+        decision = serializer.instance
+        if not can_manage_decisions(self.request.user, decision.care_circle):
+            raise PermissionDenied("You cannot edit this decision.")
+        if decision.status != FamilyDecision.DecisionStatus.DRAFT:
+            raise ValidationError("Only draft decisions can be edited.")
+        if serializer.validated_data.get("care_circle", decision.care_circle) != decision.care_circle:
+            raise ValidationError("The care circle cannot be changed.")
+        serializer.save()
+
+    def perform_destroy(self, instance):
+        if not can_manage_decisions(self.request.user, instance.care_circle):
+            raise PermissionDenied("You cannot delete this decision.")
+        if instance.status != FamilyDecision.DecisionStatus.DRAFT:
+            raise ValidationError("Only draft decisions can be deleted.")
+        instance.delete()
 
     # ==================================================
     # START VOTING
@@ -856,9 +904,10 @@ class FamilyDecisionViewSet(viewsets.ModelViewSet):
 
             consensus_threshold = decision.care_circle.consensus_threshold
 
-            if approval_rate >= consensus_threshold:
+            if approval_rate >= consensus_threshold and list(option_counts.values()).count(winning_votes) == 1:
                 decision.status = FamilyDecision.DecisionStatus.APPROVED
             else:
+                decision.chosen_option = None
                 decision.status = FamilyDecision.DecisionStatus.REJECTED
 
         decision.voting_ended_at = timezone.now()
