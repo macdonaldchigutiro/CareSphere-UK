@@ -194,7 +194,7 @@ class CareProvider(models.Model):
         """Return CQC status"""
         if self.cqc_verified and self.cqc_location_id:
             return f"CQC Registered - Rating: {self.cqc_rating or 'Not Rated'}"
-        return "Not CQC Registered"
+        return "CQC registration not confirmed"
 
 
 class ExternalProviderLocation(models.Model):
