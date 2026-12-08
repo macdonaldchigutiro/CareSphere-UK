@@ -12,6 +12,7 @@ import {
   BadgeCheck,
   Building2,
   CheckCircle2,
+  Clock,
   ExternalLink,
   Heart,
 
@@ -153,6 +154,7 @@ export default function FindCarePage() {
   const [sourceFilter, setSourceFilter] = useState("all");
   const [careTypeFilter, setCareTypeFilter] = useState("");
   const [sortBy, setSortBy] = useState("best_match");
+  const [urgentTimeframe, setUrgentTimeframe] = useState("24h");
   const [budget, setBudget] = useState("500");
   const [weeklyHours, setWeeklyHours] = useState("20");
   const [knownPricingOnly, setKnownPricingOnly] = useState(false);
@@ -215,7 +217,7 @@ export default function FindCarePage() {
       setRadiusMiles(radius);
     }
 
-    if (["best_match", "cqc_rating", "distance", "name", "budget"].includes(sort)) {
+    if (["best_match", "cqc_rating", "distance", "name", "budget", "urgent"].includes(sort)) {
       setSortBy(sort);
     }
 
@@ -224,6 +226,9 @@ export default function FindCarePage() {
       setBudget(params.get("weekly_budget") ?? "500");
       setWeeklyHours(params.get("weekly_hours") ?? "20");
       setKnownPricingOnly(params.get("include_unknown_pricing") === "false");
+    } else if (sort === "urgent") {
+      setCareTypeFilter(params.get("care_type") || "domiciliary");
+      setUrgentTimeframe(["today","24h","48h","7d"].includes(params.get("timeframe")) ? params.get("timeframe") : "24h");
     } else if (params.get("care_type")) setCareTypeFilter(params.get("care_type"));
     setQueryReady(true);
   }, []);
@@ -269,6 +274,10 @@ export default function FindCarePage() {
           params.set("q", searchTerm.trim());
         }
 
+        if (sortBy === "urgent") {
+          if (!locationTerm.trim() || !careTypeFilter) throw new Error("Enter a town or postcode and select a care type for urgent care.");
+          params.set("timeframe", urgentTimeframe);
+        }
         if (sortBy === "budget") {
           if (!validBudget) throw new Error("Enter a positive weekly budget up to £1,000,000 and care hours up to 168.");
           params.set("weekly_budget", budget);
@@ -301,7 +310,7 @@ export default function FindCarePage() {
             problem.origin_postcode?.[0] ||
             problem.radius_miles?.[0] ||
             problem.sort?.[0] ||
-            problem.budget || problem.care_type || problem.detail;
+            problem.urgent || problem.timeframe || problem.budget || problem.care_type || problem.detail;
           throw new Error(detail || "Unable to load care providers.");
         }
 
@@ -388,7 +397,7 @@ export default function FindCarePage() {
     selectedPlace,
     radiusMiles,
     sortBy,
-    budget, weeklyHours, knownPricingOnly, validBudget,
+    budget, weeklyHours, knownPricingOnly, validBudget, urgentTimeframe,
     page,
   ]);
 
@@ -404,7 +413,7 @@ export default function FindCarePage() {
     locationTerm,
     radiusMiles,
     sortBy,
-    budget, weeklyHours, knownPricingOnly,
+    budget, weeklyHours, knownPricingOnly, urgentTimeframe,
   ]);
 
   // ======================================================
@@ -763,7 +772,7 @@ export default function FindCarePage() {
     setCareTypeFilter("");
     setSortBy("best_match");
     setRadiusMiles("25");
-    setBudget("500"); setWeeklyHours("20"); setKnownPricingOnly(false);
+    setBudget("500"); setWeeklyHours("20"); setKnownPricingOnly(false); setUrgentTimeframe("24h");
     setPage(1);
   };
 
@@ -993,7 +1002,7 @@ export default function FindCarePage() {
 
                 <select
                   value={sortBy}
-                  onChange={(event) => { setSortBy(event.target.value); if (event.target.value === "budget") setCareTypeFilter("domiciliary"); }}
+                  onChange={(event) => { setSortBy(event.target.value); if (event.target.value === "budget" || (event.target.value === "urgent" && !careTypeFilter)) setCareTypeFilter("domiciliary"); }}
                   className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#0F766E]"
                 >
                   <option value="best_match">
@@ -1009,6 +1018,7 @@ export default function FindCarePage() {
                   </option>
 
                   <option value="budget">Budget friendly</option>
+                  <option value="urgent">Urgent care</option>
                   <option value="name">
                     Provider name
                   </option>
@@ -1016,6 +1026,7 @@ export default function FindCarePage() {
 
               </div>
 
+              {sortBy === "urgent" && <div className="mt-5 space-y-3 rounded-xl border border-teal-200 bg-teal-50 p-3"><label className="block text-sm font-bold">When is care needed?<select value={urgentTimeframe} onChange={e => setUrgentTimeframe(e.target.value)} className="mt-2 w-full rounded-lg border border-slate-200 bg-white p-2"><option value="today">Today</option><option value="24h">Within 24 hours</option><option value="48h">Within 48 hours</option><option value="7d">Within 7 days</option></select></label><p className="text-xs text-slate-700">Enter a location and care type. For life-threatening medical emergencies, call 999.</p></div>}
               {sortBy === "budget" && <div className="mt-5 space-y-3 rounded-xl border border-teal-200 bg-teal-50 p-3">
                 <label className="block text-sm font-bold">Weekly budget (£)<input type="number" min="1" max="1000000" value={budget} onChange={e => setBudget(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2" /></label>
                 <label className="block text-sm font-bold">Weekly care hours<input type="number" min="1" max="168" step="0.5" value={weeklyHours} onChange={e => setWeeklyHours(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2" /></label>
@@ -1069,7 +1080,7 @@ export default function FindCarePage() {
                   }
                   className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#0F766E]"
                 >
-                  <option value="">
+                  <option value="" disabled={sortBy === "urgent"}>
                     All care types
                   </option>
 
@@ -1330,6 +1341,7 @@ export default function FindCarePage() {
               </div>
             )}
 
+            {sortBy === "urgent" && !loading && !error && !providers.some(p => p.urgent_availability?.status === "slots_listed") && <p className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">No listed availability on this page. Contact suitable providers directly to confirm short-notice care.</p>}
             {sortBy === "budget" && !loading && !error && !providers.some(p => p.affordability?.status === "within_budget") && <p className="mb-5 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm text-teal-900">No providers with estimated within-budget pricing on this page. {knownPricingOnly ? "Turn off the unknown pricing filter to explore directory providers." : "Contact providers for a quotation."}</p>}
             {loading && (
               <div className="rounded-[28px] border border-slate-200 bg-white px-6 py-20 text-center">
@@ -1588,6 +1600,7 @@ export default function FindCarePage() {
 
                             </div>
 
+                            {provider.urgent_availability && <div className={`mt-4 rounded-xl border p-3 text-sm ${provider.urgent_availability.status === "slots_listed" ? "border-teal-200 bg-teal-50 text-teal-900" : "border-amber-200 bg-amber-50 text-amber-900"}`}><p className="flex items-center gap-2 font-semibold">{provider.urgent_availability.status === "slots_listed" ? <CheckCircle2 className="h-4 w-4 shrink-0" /> : <Clock className="h-4 w-4 shrink-0" />}{provider.urgent_availability.status === "slots_listed" ? "Available slots listed" : "Availability unconfirmed"}</p>{provider.urgent_availability.earliest_start && <p className="mt-1">Earliest listed start: {new Date(provider.urgent_availability.earliest_start).toLocaleString("en-GB", {timeZone:"Europe/London"})}</p>}<p className="mt-1 text-xs">Contact provider to confirm suitability and short-notice availability.</p></div>}
                             {provider.affordability && <div className="mt-4 rounded-xl border border-teal-100 bg-teal-50 p-3 text-sm text-slate-800"><p className="font-bold">{({within_budget:"Estimated within budget",above_budget:"Estimated above budget",quote_required:"Quotation required",pricing_unknown:"Pricing not available"})[provider.affordability.status]}</p>{provider.affordability.weekly_cost_min != null && <p>Estimated weekly cost: {formatPrice(provider.affordability.weekly_cost_min)}{provider.affordability.weekly_cost_max != null ? " – " + formatPrice(provider.affordability.weekly_cost_max) : " minimum"}</p>}<p className="mt-1 text-xs">Confirm final fees with provider.</p></div>}
                             {Array.isArray(provider.match_reasons) &&
                               provider.match_reasons.length > 0 && (
