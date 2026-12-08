@@ -1930,7 +1930,7 @@ function FamilyDecisionsContent() {
 
                             {decision.total_votes ||
                               0}{" "}
-                            votes received
+                            {Number(decision.total_votes) === 1 ? "vote received" : "votes received"}
 
                           </span>
 
@@ -2181,17 +2181,7 @@ function FamilyDecisionsContent() {
                             )}
 
 
-                            {canVote &&
-                              hasVoted && (
-
-                              <div className="mt-5 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700">
-
-                                <CheckCircle2 className="h-5 w-5" />
-
-                                Your vote is already recorded. No further action is required.
-
-                              </div>
-                            )}
+                            
 
 
                             {!canVote && (
