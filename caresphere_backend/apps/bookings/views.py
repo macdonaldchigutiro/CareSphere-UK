@@ -867,67 +867,7 @@ class BookingViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        if not booking.assigned_staff:
-            return Response(
-                {
-                    "detail": (
-                        "Please assign a staff member "
-                        "before confirming this booking."
-                    )
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        if not booking.assigned_staff.is_active:
-            return Response(
-                {
-                    "detail": (
-                        "The assigned staff member is inactive. "
-                        "Please assign another staff member."
-                    )
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        if not booking.assigned_staff.is_available:
-            return Response(
-                {
-                    "detail": (
-                        "The assigned staff member is currently "
-                        "marked as unavailable."
-                    )
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        if not self._staff_has_covering_availability(
-            booking,
-            booking.assigned_staff,
-        ):
-            return Response(
-                {
-                    "detail": (
-                        f"{booking.assigned_staff.full_name} is no longer "
-                        "available for the requested booking period."
-                    )
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        if self._staff_has_booking_conflict(
-            booking,
-            booking.assigned_staff,
-        ):
-            return Response(
-                {
-                    "detail": (
-                        f"{booking.assigned_staff.full_name} already has "
-                        "another active booking during this period."
-                    )
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
+        # Marketplace confirmation records an agreed arrangement, not staff allocation.
         booking.status = Booking.Status.CONFIRMED
 
         booking.save(
