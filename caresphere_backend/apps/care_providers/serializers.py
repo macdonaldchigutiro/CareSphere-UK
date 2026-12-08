@@ -30,6 +30,11 @@ class ProviderSpecializationSerializer(serializers.ModelSerializer):
 
 
 class CareProviderSerializer(serializers.ModelSerializer):
+    recorded_staff_count = serializers.SerializerMethodField()
+
+    def get_recorded_staff_count(self, obj):
+        return obj.staff.filter(is_active=True).count()
+
     availability_status = serializers.CharField(
         read_only=True,
     )
