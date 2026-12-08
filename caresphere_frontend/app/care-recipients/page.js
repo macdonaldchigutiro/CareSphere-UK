@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   Loader2,
   Plus,
+  Pencil,
   ShieldCheck,
   Trash2,
   User,
@@ -49,6 +50,7 @@ export default function CareRecipientsPage() {
   const [deletingId, setDeletingId] = useState(null);
 
   const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
 
   const [error, setError] = useState("");
@@ -135,6 +137,24 @@ export default function CareRecipientsPage() {
   // FORM
   // ======================================================
 
+  const openCreate = () => {
+    setEditingId(null); setForm(EMPTY_FORM); setError(""); setSuccess(""); setShowForm(true);
+  };
+
+  const openEdit = (recipient) => {
+    const values = Object.fromEntries(Object.keys(EMPTY_FORM).map(key => [
+      key, Array.isArray(recipient[key]) ? recipient[key].join(", ") : recipient[key] ?? ""
+    ]));
+    setEditingId(recipient.id); setForm(values); setError(""); setSuccess(""); setShowForm(true);
+  };
+
+  useEffect(() => {
+    if (!showForm) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, [showForm]);
+
   const handleChange = (event) => {
     const { name, value } = event.target;
 
@@ -180,9 +200,9 @@ export default function CareRecipientsPage() {
       setSaving(true);
 
       const response = await authFetch(
-        `${API_URL}/api/service-users/profiles/`,
+        `${API_URL}/api/service-users/profiles/${editingId ? editingId + "/" : ""}`,
         {
-          method: "POST",
+          method: editingId ? "PATCH" : "POST",
           headers: {
             "Content-Type": "application/json",
           },
@@ -197,7 +217,7 @@ export default function CareRecipientsPage() {
             relationship_to_manager:
               form.relationship_to_manager.trim(),
 
-            care_requirements: {},
+            ...(!editingId ? {care_requirements: {}} : {}),
 
             medical_conditions:
               convertCommaList(
@@ -229,7 +249,7 @@ export default function CareRecipientsPage() {
             additional_notes:
               form.additional_notes.trim(),
 
-            is_active: true,
+            ...(!editingId ? {is_active: true} : {}),
           }),
         }
       );
@@ -261,16 +281,13 @@ export default function CareRecipientsPage() {
         );
       }
 
-      setRecipients((current) => [
-        ...current,
-        data,
-      ]);
+      setRecipients(current => editingId ? current.map(item => item.id === editingId ? data : item) : [...current, data]);
 
       setForm(EMPTY_FORM);
       setShowForm(false);
 
       setSuccess(
-        `${data.full_name || data.first_name} has been added successfully.`
+        `${data.full_name || data.first_name} has been ${editingId ? "updated" : "added"} successfully.`
       );
     } catch (err) {
       console.error(
@@ -469,9 +486,7 @@ export default function CareRecipientsPage() {
 
             <button
               type="button"
-              onClick={() =>
-                setShowForm(true)
-              }
+              onClick={openCreate}
               className="inline-flex w-fit items-center gap-2 rounded-xl bg-[#6EE7D8] px-6 py-3 font-bold text-[#032F2B] transition hover:bg-white"
             >
               <Plus className="h-5 w-5" />
@@ -537,9 +552,7 @@ export default function CareRecipientsPage() {
 
             <button
               type="button"
-              onClick={() =>
-                setShowForm(true)
-              }
+              onClick={openCreate}
               className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[#0F766E] px-6 py-3 font-bold text-white"
             >
               <Plus className="h-5 w-5" />
@@ -586,7 +599,7 @@ export default function CareRecipientsPage() {
 
                     </div>
 
-                    <button
+                    {recipient.can_edit && <button
                       type="button"
                       onClick={() =>
                         handleDelete(
@@ -606,7 +619,7 @@ export default function CareRecipientsPage() {
                       ) : (
                         <Trash2 className="h-4 w-4" />
                       )}
-                    </button>
+                    </button>}
 
                   </div>
 
@@ -664,6 +677,7 @@ export default function CareRecipientsPage() {
 
                   <div className="mt-6 flex flex-wrap gap-3 border-t border-slate-100 pt-5">
 
+                    {recipient.can_edit && <button type="button" onClick={() => openEdit(recipient)} className="inline-flex items-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-sm font-bold text-teal-800"><Pencil className="h-4 w-4" /> Edit profile</button>}
                     <Link
                       href={`/care-recipients/${recipient.id}`}
                       className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
@@ -701,17 +715,18 @@ export default function CareRecipientsPage() {
               <div>
 
                 <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#0F766E]">
-                  New care profile
+                  {editingId ? "Update care profile" : "New care profile"}
                 </p>
 
                 <h2 className="mt-1 text-2xl font-black">
-                  Add someone you care for
+                  {editingId ? "Edit care recipient" : "Add someone you care for"}
                 </h2>
 
               </div>
 
               <button
                 type="button"
+                disabled={saving}
                 onClick={() => {
                   setShowForm(false);
                   setForm(
@@ -872,6 +887,7 @@ export default function CareRecipientsPage() {
 
                 <button
                   type="button"
+                  disabled={saving}
                   onClick={() =>
                     setShowForm(false)
                   }
@@ -892,8 +908,8 @@ export default function CareRecipientsPage() {
                     </>
                   ) : (
                     <>
-                      <Plus className="h-5 w-5" />
-                      Add person
+                      {editingId ? <CheckCircle2 className="h-5 w-5" /> : <Plus className="h-5 w-5" />}
+                      {editingId ? "Save changes" : "Add person"}
                     </>
                   )}
                 </button>
