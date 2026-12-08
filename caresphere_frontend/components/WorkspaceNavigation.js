@@ -39,7 +39,7 @@ const FAMILY_ITEMS = [
   { label: "Find care", href: "/find-care", icon: Search },
   { label: "Saved", href: "/saved-providers", icon: Star },
   { label: "Care recipients", href: "/care-recipients", icon: HeartHandshake },
-  { label: "Bookings", href: "/bookings", icon: CalendarDays },
+  { label: "Care enquiries", href: "/bookings", icon: CalendarDays },
   { label: "Family", href: "/family-circle", icon: Users },
   { label: "Profile", href: "/profile", icon: User },
   { label: "Notifications", href: "/notifications", icon: Bell },
