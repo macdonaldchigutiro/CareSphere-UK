@@ -1,6 +1,10 @@
 import math
 import re
 
+from django.utils import timezone
+from django.db.models import Prefetch
+from .services.urgent_availability import urgent_deadline, assess_urgent_availability, UK
+
 from django.db.models import Q
 from django_filters.rest_framework import (
     DjangoFilterBackend,
@@ -314,7 +318,16 @@ class ProviderDiscoveryView(APIView):
                 {"source": f"Choose one of: {', '.join(sorted(allowed_sources))}."}
             )
 
-        allowed_sorts = {"best_match", "cqc_rating", "distance", "name", "budget"}
+        allowed_sorts = {"best_match", "cqc_rating", "distance", "name", "budget", "urgent"}
+        urgent_now = urgent_end = None
+        if sort == "urgent":
+            if not (origin_postcode or origin_place) or not care_type:
+                raise ValidationError({"urgent": "Enter a location and care type."})
+            urgent_now = timezone.now()
+            try:
+                urgent_end = urgent_deadline(request.query_params.get("timeframe", "24h"), urgent_now)
+            except ValueError as exc:
+                raise ValidationError({"timeframe": str(exc)}) from exc
         budget = hours = None
         include_unknown = True
         if sort == "budget":
@@ -531,7 +544,19 @@ class ProviderDiscoveryView(APIView):
                 external_order.append("distance_miles")
             internal = internal.order_by(*internal_order, "company_name", "id")
             external = external.order_by(*external_order, "name", "id")
-        if sort == "budget":
+        urgent_assessments = {}
+        if sort == "urgent":
+            slots = AvailabilitySlot.objects.filter(is_available=True, is_booked=False, is_recurring=False, start_date__range=(urgent_now.astimezone(UK).date(), urgent_end.astimezone(UK).date()))
+            ranked_urgent = []
+            for provider in internal.exclude(verification_status__in=["suspended", "rejected"]).prefetch_related(Prefetch("availability_slots", queryset=slots, to_attr="urgent_slots")):
+                assessment = assess_urgent_availability(provider, provider.urgent_slots, urgent_now, urgent_end, care_type)
+                if assessment["status"] != "unavailable":
+                    urgent_assessments[provider.pk] = assessment
+                    ranked_urgent.append(provider)
+            ranked_urgent.sort(key=lambda p: (urgent_assessments[p.pk]["status"] != "slots_listed", -p.match_score, p.distance_miles, p.company_name, str(p.pk)))
+            external = external.order_by("-match_score", "distance_miles", "name", "id")
+            internal_count = len(ranked_urgent)
+        elif sort == "budget":
             ranked_internal = []
             priority = {"within_budget": 0, "quote_required": 1, "pricing_unknown": 2, "above_budget": 3}
             for provider in internal:
@@ -555,10 +580,14 @@ class ProviderDiscoveryView(APIView):
         if sort == "budget":
             budget_assessments = {provider.pk: assessment for provider, assessment in ranked_internal[:fetch_limit]}
             internal_page = [provider for provider, _ in ranked_internal[:fetch_limit]]
+        elif sort == "urgent":
+            internal_page = ranked_urgent[:fetch_limit]
         else:
             internal_page = internal[:fetch_limit]
         for provider in internal_page:
             data = self._internal_result(provider)
+            if sort == "urgent":
+                data["urgent_availability"] = urgent_assessments[provider.pk]
             if sort == "budget":
                 data["affordability"] = budget_assessments[provider.pk]
             data.update(
@@ -584,6 +613,8 @@ class ProviderDiscoveryView(APIView):
 
         for external_location in external[:fetch_limit]:
             data = dict(ExternalProviderLocationSerializer(external_location).data)
+            if sort == "urgent":
+                data["urgent_availability"] = assess_urgent_availability(None, [], urgent_now, urgent_end, care_type)
             if sort == "budget":
                 data["affordability"] = assess_hourly_budget(budget, hours)
             data.update(
@@ -609,6 +640,8 @@ class ProviderDiscoveryView(APIView):
 
         if sort == "budget":
             combined.sort(key=lambda item: (priority[item["affordability"]["status"]], item["affordability"]["weekly_cost_max"] or item["affordability"]["weekly_cost_min"] or 0))
+        elif sort == "urgent":
+            combined.sort(key=lambda item: (item["urgent_availability"]["status"] != "slots_listed", -item["match_score"], item["distance_miles"], str(item.get("company_name") or item.get("name") or ""), str(item.get("id"))))
         else:
             combined.sort(key=lambda item: result_ordering_key(item, sort))
         results = combined[offset : offset + page_size]
@@ -630,6 +663,7 @@ class ProviderDiscoveryView(APIView):
                  "origin_place": origin_place or None,
                 "radius_miles": radius_miles if origin is not None else None,
                 "sort": sort,
+                **({"urgent": {"timeframe": request.query_params.get("timeframe", "24h"), "deadline": urgent_end.isoformat(), "availability_is_not_booking": True}} if sort == "urgent" else {}),
                 **({"budget": {"weekly_budget": budget, "weekly_hours": hours, "affordable_hourly_rate": budget / hours, "include_unknown_pricing": include_unknown}} if sort == "budget" else {}),
                 "ranking": {
                     "signals": [
