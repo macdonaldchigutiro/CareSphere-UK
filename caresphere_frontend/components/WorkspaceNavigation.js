@@ -124,7 +124,7 @@ export default function WorkspaceNavigation() {
   if (isProvider) {
     return (
       <>
-        <aside className="fixed inset-y-0 left-0 z-50 hidden w-[248px] flex-col bg-gradient-to-b from-[#032F2B] via-[#063D37] to-[#022824] text-white shadow-[12px_0_36px_rgba(3,47,43,0.12)] lg:flex">
+        <aside aria-label="Provider navigation" className="fixed inset-y-0 left-0 z-50 hidden w-[248px] flex-col bg-gradient-to-b from-[#032F2B] via-[#063D37] to-[#022824] text-white shadow-[12px_0_36px_rgba(3,47,43,0.12)] lg:flex">
           <Link href="/provider-dashboard" className="border-b border-white/10 px-6 py-6">
             <CareSphereLogo light context="Provider" className="[&>svg]:h-11 [&>svg]:w-11" />
           </Link>
