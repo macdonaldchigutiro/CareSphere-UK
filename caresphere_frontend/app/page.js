@@ -59,7 +59,7 @@ const matchStrategies = [
   {
     id: "family",
     label: "Family Choice",
-    description: "Family recommended",
+    description: "Shortlist care together",
     icon: Users,
   },
   {
@@ -193,6 +193,7 @@ export default function Home() {
 
     if (selectedStrategy === "distance" && location) params.set("sort", "distance");
     if (selectedStrategy === "budget") { params.set("sort","budget"); params.set("care_type","domiciliary"); params.set("weekly_budget",budget); params.set("weekly_hours",weeklyHours); }
+    if (selectedStrategy === "family") params.set("mode", "family");
     const destination = params.toString()
       ? `/find-care?${params.toString()}`
       : "/find-care";
@@ -645,7 +646,7 @@ export default function Home() {
                     <button
                       key={strategy.id}
                       type="button"
-                      disabled={["family","emergency"].includes(strategy.id) || (strategy.id === "distance" && !locationTerm.trim())}
+                      disabled={strategy.id === "emergency" || (strategy.id === "distance" && !locationTerm.trim())}
                       aria-pressed={isActive}
                       onClick={() => setSelectedStrategy(strategy.id)}
                       className={`flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition ${
@@ -670,7 +671,7 @@ export default function Home() {
                         </div>
 
                         <div className="text-xs text-slate-500">
-                          {["family","emergency"].includes(strategy.id) ? "Coming soon" : strategy.id === "distance" && !locationTerm.trim() ? "Enter a town or postcode" : strategy.description}
+                          {strategy.id === "emergency" ? "Coming soon" : strategy.id === "distance" && !locationTerm.trim() ? "Enter a town or postcode" : strategy.description}
                         </div>
                       </div>
 
@@ -686,6 +687,7 @@ export default function Home() {
                 })}
               </div>
 
+              {selectedStrategy === "family" && <div className="mt-4 rounded-xl border border-teal-100 bg-teal-50 p-3 text-sm text-teal-900">Find suitable providers, then work together in your Family Care Circle. Results are standard discovery matches, not family votes.</div>}
               <div className="mt-6 border-t border-slate-100 pt-6">
                 <div className="mb-6">
                   <label className="mb-3 block text-sm font-bold text-slate-800">
