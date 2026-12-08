@@ -24,6 +24,34 @@ import { API_URL } from "../../lib/config";
 export default function ProfilePage() {
   const router = useRouter();
 
+  const [passwords, setPasswords] = useState({ current_password: "", new_password: "", confirm: "" });
+  const [passwordMessage, setPasswordMessage] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [changingPassword, setChangingPassword] = useState(false);
+
+  async function changePassword(event) {
+    event.preventDefault();
+    setPasswordMessage("");
+    setPasswordError("");
+    if (passwords.new_password !== passwords.confirm) {
+      setPasswordError("New passwords do not match.");
+      return;
+    }
+    setChangingPassword(true);
+    try {
+      const response = await authFetch(`${API_URL}/api/users/password-change/`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ current_password: passwords.current_password, new_password: passwords.new_password }),
+      });
+      if (!response || response.status === 401) { goToLogin(); return; }
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "Unable to change password.");
+      setPasswords({ current_password: "", new_password: "", confirm: "" });
+      setPasswordMessage(data.message);
+    } catch (error) { setPasswordError(error.message || "Unable to change password."); }
+    finally { setChangingPassword(false); }
+  }
+
   const [authReady, setAuthReady] = useState(false);
 
   const [profile, setProfile] = useState({
@@ -652,9 +680,26 @@ export default function ProfilePage() {
 
           </section>
 
+          <section className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-sm md:p-8 lg:col-start-1 lg:row-start-2">
+            <p className="text-sm font-bold uppercase tracking-wider text-[#0F766E]">Account security</p>
+            <h2 className="mt-2 text-2xl font-black">Change password</h2>
+            <p className="mt-2 text-sm text-slate-500">Choose a strong, unique password for your account.</p>
+            <form onSubmit={changePassword} className="mt-6 space-y-4">
+              {[["current_password", "Current password"], ["new_password", "New password"], ["confirm", "Confirm new password"]].map(([key, label]) => (
+                <label key={key} className="block text-sm font-bold text-slate-700">
+                  {label}
+                  <input required type="password" autoComplete={key === "current_password" ? "current-password" : "new-password"} value={passwords[key]} onChange={event => setPasswords(previous => ({ ...previous, [key]: event.target.value }))} className="mt-2 w-full rounded-2xl border border-slate-200 p-4" />
+                </label>
+              ))}
+              {passwordError && <p role="alert" className="text-sm text-red-700">{passwordError}</p>}
+              {passwordMessage && <p role="status" className="text-sm text-emerald-700">{passwordMessage}</p>}
+              <button disabled={changingPassword} type="submit" className="rounded-xl bg-[#0F766E] px-6 py-3 font-bold text-white disabled:opacity-60">{changingPassword ? "Updating..." : "Change password"}</button>
+            </form>
+          </section>
+
           {/* ACCOUNT SUMMARY */}
 
-          <aside className="space-y-6">
+          <aside className="space-y-6 lg:col-start-2 lg:row-start-1">
 
             <div className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-sm">
 
