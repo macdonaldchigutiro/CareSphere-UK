@@ -306,7 +306,7 @@ textarea:focus-visible {
 }
 /* CareSphere approved command centre sidebar */
 @media (min-width:1024px) {
-body.cs-provider-workspace aside { background:linear-gradient(160deg,#0b2b26,#113e34)!important; width:244px!important; color:#ebf2ee; }
+body.cs-provider-workspace aside { background:linear-gradient(160deg,#0b2b26 0%,#103e34 58%,#101b35 100%)!important; width:244px!important; color:#ebf2ee; }
 body.cs-provider-workspace { padding-left:244px!important; }
 body.cs-provider-workspace.cs-provider-workspace-collapsed aside { width:80px!important; }
 body.cs-provider-workspace.cs-provider-workspace-collapsed { padding-left:80px!important; }
@@ -449,8 +449,12 @@ body.cs-provider-workspace aside nav svg {
     height: 160px;
     pointer-events: none;
     z-index: -1;
-    background: radial-gradient(ellipse at 100% 120%, transparent 47%, rgba(49,168,141,.24) 48%, transparent 51%),
-      radial-gradient(ellipse at 110% 125%, transparent 57%, rgba(110,231,216,.14) 58%, transparent 61%);
+    background:
+      radial-gradient(circle at 18% 36%, rgba(190,255,234,.55) 0 1px, transparent 2px),
+      radial-gradient(circle at 72% 22%, rgba(190,255,234,.45) 0 1px, transparent 2px),
+      radial-gradient(circle at 87% 60%, rgba(190,255,234,.5) 0 1px, transparent 2px),
+      radial-gradient(ellipse at 100% 120%, transparent 47%, rgba(49,168,141,.32) 48%, transparent 49%),
+      radial-gradient(ellipse at 110% 125%, transparent 57%, rgba(110,231,216,.22) 58%, transparent 59%);
   }
   body.cs-provider-workspace aside[aria-label="Provider navigation"] nav a[aria-current="page"] {
     background: linear-gradient(100deg,rgba(14,139,115,.30),rgba(255,255,255,.08));
@@ -461,7 +465,7 @@ body.cs-provider-workspace aside nav svg {
   position: relative;
   isolation: isolate;
   border-radius: 1.5rem;
-  padding: 1.5rem;
+  padding: 1.125rem 1.5rem;
   background: var(--cs-surface);
   border: 1px solid var(--cs-border);
 }
@@ -472,8 +476,10 @@ body.cs-provider-workspace aside nav svg {
   border-radius: inherit;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(ellipse at 103% -65%, rgba(16,27,53,.20), transparent 58%),
-    radial-gradient(ellipse at 100% -65%, transparent 48%, rgba(22,199,132,.20) 49%, rgba(22,199,132,.06) 53%, transparent 58%);
+  background:
+    radial-gradient(ellipse at 105% -65%, rgba(16,27,53,.08), transparent 58%),
+    radial-gradient(ellipse at 100% -65%, transparent 48%, rgba(22,199,132,.24) 49%, transparent 50%),
+    radial-gradient(ellipse at 105% -60%, transparent 58%, rgba(8,119,101,.13) 59%, transparent 60%);
   mask-image: linear-gradient(to left, #000, transparent 65%);
 }
 .cs-cosmic-heading > div { position: relative; }
@@ -488,3 +494,7 @@ body.cs-provider-workspace aside nav svg {
   .cs-cosmic-heading::before { display: none; }
   .cs-cosmic-progress { background: Highlight; }
 }
+
+.cc-shell.cc-integrated .cc-greeting.cs-cosmic-heading { padding: 1.125rem 1.5rem; }
+@media (max-width: 767px) { .cc-shell.cc-integrated .cc-greeting.cs-cosmic-heading { padding: 1rem; } }
+@media (forced-colors: active) { body.cs-provider-workspace aside[aria-label="Provider navigation"]::before { display: none; } }
