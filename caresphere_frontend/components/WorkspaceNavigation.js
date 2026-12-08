@@ -30,9 +30,6 @@ import { API_URL } from "../lib/config";
 const PROVIDER_ITEMS = [
   { label: "Overview", href: "/provider-dashboard", icon: Home },
   { label: "Bookings", href: "/bookings", icon: CalendarDays },
-  { label: "Staff", href: "/provider-staff", icon: Users },
-  { label: "Blocks & rotas", href: "/provider-rota", icon: CalendarDays },
-  { label: "Availability", href: "/provider-availability", icon: CalendarDays },
   { label: "Company profile", href: "/provider-profile", icon: User },
   { label: "Notifications", href: "/notifications", icon: Bell },
 ];
@@ -130,7 +127,7 @@ export default function WorkspaceNavigation() {
           </Link>
 
           <nav aria-label="Care company workspace" className="flex-1 px-3 py-6">
-            <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.22em] text-white/55">Operations</p>
+            <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.22em] text-white/55">Marketplace</p>
             {items.map(({ label, href, icon: Icon }) => {
               const active = pathMatches(pathname, href);
               return (
