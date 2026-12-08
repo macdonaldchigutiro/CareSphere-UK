@@ -106,7 +106,7 @@ export default function AdminProvidersPage() {
     }
 
     const confirmed = window.confirm(
-      `${labels[action]} ${providerName}?`
+      action === "verify" ? `Confirm you have reviewed applicable registration and compliance evidence for ${providerName}. Approve CareSphere verification?` : `${labels[action]} ${providerName}?`
     );
 
     if (!confirmed) {
@@ -276,7 +276,7 @@ export default function AdminProvidersPage() {
         />
 
         <SummaryCard
-          label="Active providers"
+          label="Active accounts"
           value={loading ? "…" : summary.active ?? 0}
           icon={Users}
         />
@@ -448,61 +448,11 @@ export default function AdminProvidersPage() {
             filter={filter}
           />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="
-              min-w-full
-              divide-y divide-slate-200
-            ">
-              <thead className="bg-slate-50">
-                <tr>
-                  <TableHeading>
-                    Provider
-                  </TableHeading>
-
-                  <TableHeading>
-                    Location
-                  </TableHeading>
-
-                  <TableHeading>
-                    Verification
-                  </TableHeading>
-
-                  <TableHeading>
-                    Capacity
-                  </TableHeading>
-
-                  <TableHeading>
-                    CQC
-                  </TableHeading>
-
-                  <TableHeading>
-                    Operations
-                  </TableHeading>
-
-                  <TableHeading>
-                    Admin controls
-                  </TableHeading>
-                </tr>
-              </thead>
-
-              <tbody className="
-                divide-y divide-slate-100
-                bg-white
-              ">
-                {filteredProviders.map((provider) => (
-                  <ProviderRow
-                    key={provider.id}
-                    provider={provider}
-                    working={
-                      workingId === provider.id
-                    }
-                    onAction={
-                      handleProviderAction
-                    }
-                  />
-                ))}
-              </tbody>
-            </table>
+          <div className="divide-y divide-slate-100">
+            {filteredProviders.map((provider) => (
+              <ProviderRow key={provider.id} provider={provider}
+                working={workingId === provider.id} onAction={handleProviderAction} />
+            ))}
           </div>
         )}
 
@@ -525,230 +475,50 @@ export default function AdminProvidersPage() {
 }
 
 
-function ProviderRow({
-  provider,
-  working,
-  onAction,
-}) {
-  const capacityMaximum =
-    Number(provider.max_capacity || 0);
-
-  const currentClients =
-    Number(provider.current_clients || 0);
-
-  const capacityPercentage =
-    capacityMaximum > 0
-      ? Math.min(
-          100,
-          Math.round(
-            (currentClients / capacityMaximum) * 100
-          )
-        )
-      : 0;
-
-  const verificationStatus =
-    provider.verification_status || "pending";
-
+function ProviderRow({ provider, working, onAction }) {
+  const [expanded, setExpanded] = useState(false);
+  const status = provider.verification_status || "pending";
+  const name = provider.display_name || provider.company_name || "Unnamed provider";
   return (
-    <tr className="
-      transition
-      hover:bg-slate-50/80
-    ">
-      <td className="
-        whitespace-nowrap
-        px-6 py-5
-      ">
-        <div className="
-          flex items-center gap-3
-        ">
-          <div className="
-            flex h-11 w-11
-            items-center justify-center
-            rounded-2xl
-            bg-teal-50
-            text-[#087F68]
-          ">
-            <Building2 className="h-5 w-5" />
-          </div>
-
-          <div>
-            <div className="
-              font-black
-              text-slate-900
-            ">
-              {provider.display_name ||
-                provider.company_name ||
-                "Unnamed provider"}
-            </div>
-
-            <div className="
-              mt-1 text-xs
-              text-slate-500
-            ">
-              {provider.email ||
-                provider.account_email ||
-                "No email"}
-            </div>
+    <article className="min-w-0 p-5 sm:p-6">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_auto] lg:items-center">
+        <div className="flex min-w-0 items-start gap-3">
+          <div className="shrink-0 rounded-2xl bg-teal-50 p-3 text-teal-700"><Building2 className="h-5 w-5" /></div>
+          <div className="min-w-0">
+            <h3 className="break-words font-bold text-slate-900">{name}</h3>
+            <p className="break-all text-sm text-slate-500">{provider.email || provider.account_email || "No email"}</p>
+            <p className="mt-2 flex items-center gap-1 text-sm text-slate-600"><MapPin className="h-4 w-4 shrink-0" />{[provider.city, provider.postcode].filter(Boolean).join(", ") || "Location not supplied"}</p>
           </div>
         </div>
-      </td>
-
-      <td className="
-        whitespace-nowrap
-        px-6 py-5
-      ">
-        <div className="
-          flex items-center gap-2
-          text-sm font-semibold
-          text-slate-700
-        ">
-          <MapPin className="
-            h-4 w-4
-            text-slate-400
-          " />
-
-          <span>
-            {provider.city || "Not specified"}
-          </span>
+        <div className="space-y-2">
+          <p className="text-xs font-semibold text-slate-500">CareSphere verification</p>
+          <VerificationBadge status={status} isVerified={provider.is_verified} />
+          <p className="text-xs text-slate-600">{provider.account_active ? "Active account" : "Inactive account"} · {provider.is_accepting_clients ? "Reports accepting clients" : "Not accepting clients"}</p>
         </div>
-
-        <div className="
-          mt-1 pl-6
-          text-xs text-slate-500
-        ">
-          {provider.postcode || "No postcode"}
-        </div>
-      </td>
-
-      <td className="
-        whitespace-nowrap
-        px-6 py-5
-      ">
-        <VerificationBadge
-          status={verificationStatus}
-          isVerified={provider.is_verified}
-        />
-      </td>
-
-      <td className="
-        min-w-[180px]
-        px-6 py-5
-      ">
-        <div className="
-          flex items-center
-          justify-between
-          text-xs font-bold
-          text-slate-600
-        ">
-          <span>
-            {currentClients} clients
-          </span>
-
-          <span>
-            {capacityMaximum > 0
-              ? `${capacityMaximum} max`
-              : "No limit set"}
-          </span>
-        </div>
-
-        <div className="
-          mt-2 h-2
-          overflow-hidden
-          rounded-full
-          bg-slate-100
-        ">
-          <div
-            className="
-              h-full rounded-full
-              bg-[#087F68]
-            "
-            style={{
-              width: `${capacityPercentage}%`,
-            }}
-          />
-        </div>
-      </td>
-
-      <td className="
-        whitespace-nowrap
-        px-6 py-5
-      ">
-        {provider.cqc_verified ? (
-          <div>
-            <div className="
-              text-sm font-bold
-              text-slate-800
-            ">
-              {provider.cqc_rating ||
-                "Verified"}
-            </div>
-
-            <div className="
-              mt-1 text-xs
-              text-slate-500
-            ">
-              CQC verified
-            </div>
+        <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}
+          className="rounded-xl border border-teal-200 px-4 py-3 text-sm font-semibold text-teal-800 hover:bg-teal-50">
+          {expanded ? "Close review" : "Review provider"}
+        </button>
+      </div>
+      {expanded && (
+        <section className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+          <h4 className="font-semibold text-slate-900">Provider review</h4>
+          <dl className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div><dt className="text-xs text-slate-500">Registered company name</dt><dd className="break-words text-sm font-medium">{provider.company_name || "Not supplied"}</dd></div>
+            <div><dt className="text-xs text-slate-500">Trading name</dt><dd className="break-words text-sm font-medium">{provider.trading_name || "Not supplied"}</dd></div>
+            <div><dt className="text-xs text-slate-500">CQC verification record</dt><dd className="text-sm font-medium">{provider.cqc_verified ? "Marked verified" : "Not verified in CareSphere"}</dd></div>
+            <div><dt className="text-xs text-slate-500">Recorded CQC rating</dt><dd className="text-sm font-medium">{provider.cqc_rating || "Not available"}</dd></div>
+          </dl>
+          <p className="mt-4 text-sm text-slate-600">Account activity and reported client acceptance do not constitute marketplace approval. Check applicable registration and compliance evidence before verifying an organisation. This summary is not proof of compliance.</p>
+          <div className="mt-4 border-t border-slate-200 pt-4">
+            <p className="mb-3 text-sm font-semibold text-slate-800">Verification controls</p>
+            <ProviderActions provider={provider} working={working} onAction={onAction} />
           </div>
-        ) : (
-          <span className="
-            text-sm text-slate-400
-          ">
-            Not verified
-          </span>
-        )}
-      </td>
-
-      <td className="
-        whitespace-nowrap
-        px-6 py-5
-      ">
-        <div className="
-          flex flex-col
-          items-start gap-2
-        ">
-          {provider.account_active ? (
-            <Badge tone="green">
-              Active account
-            </Badge>
-          ) : (
-            <Badge tone="red">
-              Inactive account
-            </Badge>
-          )}
-
-          {provider.is_accepting_clients ? (
-            <span className="
-              text-xs font-bold
-              text-teal-700
-            ">
-              Accepting clients
-            </span>
-          ) : (
-            <span className="
-              text-xs font-semibold
-              text-slate-400
-            ">
-              Not accepting clients
-            </span>
-          )}
-        </div>
-      </td>
-
-      <td className="
-        min-w-[190px]
-        px-6 py-5
-      ">
-        <ProviderActions
-          provider={provider}
-          working={working}
-          onAction={onAction}
-        />
-      </td>
-    </tr>
+        </section>
+      )}
+    </article>
   );
 }
-
 
 function ProviderActions({
   provider,
@@ -969,11 +739,8 @@ function VerificationBadge({
 function PageHeader() {
   return (
     <section className="
-      rounded-3xl
-      bg-[#0D3F3A]
-      px-7 py-8
-      text-white
-      shadow-xl
+      rounded-3xl border border-slate-200
+      bg-white px-7 py-8 text-[#12352f]
     ">
       <div className="
         flex items-center
@@ -983,14 +750,14 @@ function PageHeader() {
           <div className="
             text-xs font-black
             tracking-[0.18em]
-            text-teal-200
+            text-teal-700
           ">
             PROVIDER OPERATIONS
           </div>
 
           <h1 className="
-            mt-3 text-3xl
-            font-black
+            mt-3 text-3xl font-serif
+            font-bold
           ">
             Care Providers
           </h1>
@@ -998,11 +765,9 @@ function PageHeader() {
           <p className="
             mt-3 max-w-2xl
             text-sm leading-6
-            text-teal-50/75
+            text-slate-600
           ">
-            Manage provider organisations,
-            verification, capacity and operational
-            participation across CareSphere.
+            Review provider organisations, marketplace verification and account status.
           </p>
         </div>
 
@@ -1010,7 +775,7 @@ function PageHeader() {
           hidden h-16 w-16
           items-center justify-center
           rounded-2xl
-          bg-white/10
+          bg-teal-50 text-teal-700
           sm:flex
         ">
           <Building2 className="h-8 w-8" />
